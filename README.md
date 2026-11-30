@@ -10,7 +10,7 @@ My Office คือออฟฟิศเสมือนสำหรับ GFE & 
 
 [Open My Office](https://wchanon0909.github.io/office-connect/) · [Changelog](CHANGELOG.md) · [Development](docs/DEVELOPMENT.md) · [Deployment](docs/DEPLOYMENT.md) · [Project Knowledge & AI Handover](docs/PROJECT-KNOWLEDGE.md)
 
-![Release](https://img.shields.io/badge/release-v1.0-2563eb) ![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20CSS%20%2F%20JS-475569) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-24292f)
+![Release](https://img.shields.io/badge/release-v1.1.0-2563eb) ![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20CSS%20%2F%20JS-475569) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-24292f)
 
 ## Features
 
@@ -19,7 +19,8 @@ My Office คือออฟฟิศเสมือนสำหรับ GFE & 
 - Admin-managed layouts, office themes, announcements and community boards.
 - Optional daily and weekly quests, Coins, desk decoration and a personal Desk Studio.
 - Friendship progression, achievements, saved outfits and a first-use tutorial.
-- Shared moments, Post-it board, food wheel and guest-friendly login controls.
+- Shared moments: nine-photo gallery, five reactions and personal unread indicators for Photo Album and Post-it (v1.1.0, requires community SQL).
+- Shared Personality type icons, common default camera orientation, food wheel and guest-friendly login controls.
 - Responsive controls and a 2D scene fallback.
 
 ## Design principles

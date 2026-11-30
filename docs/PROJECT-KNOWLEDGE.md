@@ -187,3 +187,8 @@ Read current main plus README, DEVELOPMENT, DEPLOYMENT, CHANGELOG, VALIDATION an
 | Supplied ZIP | README, CHANGELOG, docs/DEVELOPMENT.md, docs/DEPLOYMENT.md, docs/VALIDATION.md, docs/RELEASE-HISTORY.md, index.html, JS | Last available implementation snapshot and historical technical contracts |
 
 For future AI work: consult the current main and relevant source files before treating any historical limit as current. The PDF references identify private owner archives, not files that must be committed to this repository.
+
+
+## v1.1.0 Community Update — candidate / pending acceptance
+
+Owner requirements (30 Nov 2026): common default camera direction, 3×3 Photo Album with reactions, shared Personality type next to name and profile, per-user unread golden board frames until visit. Decisions: preserve 24-hour photo expiry, use newest nine with overflow eviction on next upload, one reaction per account per photo (tap again removes), use shared type only, retain manual camera controls. Existing private office670 broadcasts and snapshot carry board revisions, with persistent read receipts per account; no background API polling or public photo data. Confirm live SQL install and multi-user browser behavior before treating this section as released. Performance R1 install/verify status is not confirmed; community migration does not replace its movement RPCs.

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.0 — Community Update (candidate; validate before release)
+
+- Default camera fixed at 45° azimuth / 30° elevation; one-time migration of existing camera preferences. Manual camera settings remain available.
+- Photo Album: latest nine images in a 3×3 gallery, 24-hour lifetime retained, five reactions (one per account/photo), hover/focus/touch counts, cached on-demand image reads. Existing 10th photo is hidden until the next upload prunes overflow.
+- Shared Personality types appear next to names and in Character Cards, respecting opt-in visibility.
+- Account-specific golden frames for new Photo Album and Post-it entries; persisted seen revisions, arrival-gated reads, existing private Realtime channel and snapshot fallback. No new background API polling.
+- Requires community migration; SQL changes are separate from Performance R1 and do not alter movement RPCs. Production validation pending.
+
 ## v1.0 — Repository organization
 
 - Grouped frontend code by responsibility; moved styles and default layout files into dedicated directories.
