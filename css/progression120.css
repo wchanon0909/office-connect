@@ -5,3 +5,11 @@
 .oc120-card h3,.oc120-card p{margin:0}.oc120-card small{letter-spacing:.035em;opacity:.8}.oc120-card progress{width:100%;height:12px;accent-color:#76b9da}
 .oc120-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.oc120-actions button,.oc120-refresh{min-height:34px}.oc120-actions input{flex:1;min-width:100px;max-width:100%;padding:8px}.oc120-dialog .cloud-error{overflow-wrap:anywhere;margin:0}
 #progressHub[hidden]{display:none!important}
+
+/* OC122 recognition; scoped to Level dialog. */
+.oc120-dialog .oc122-level-badge{color:inherit;border:1px solid #c2a15b;border-radius:8px;padding:8px 10px;background:rgba(194,161,91,.12)}
+.oc120-dialog .oc122-breakdown{display:flex;flex-wrap:wrap;gap:6px}.oc120-dialog .oc122-breakdown span{border:1px solid rgba(125,151,179,.35);border-radius:6px;padding:5px 8px;font-size:.85em}
+.oc120-dialog .oc122-rank-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 5px;border-bottom:1px solid rgba(125,151,179,.25)}
+.oc120-dialog .oc122-rank-row span{overflow-wrap:anywhere}.oc120-dialog .oc122-rank-number{color:inherit;background:rgba(194,161,91,.18);border-radius:6px;text-align:center;padding:4px}.oc120-dialog .oc120-actions button[aria-pressed=true]{outline:2px solid #c2a15b;outline-offset:-2px}
+.oc120-dialog .oc122-notice{margin:0;color:inherit;font-weight:600}
+.oc120-dialog .oc122-notice:empty{display:none}
