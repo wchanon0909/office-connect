@@ -47,3 +47,72 @@ body:not(.admin-mode):has(#chatPanel:not([hidden]).chat-minimized) #deskPanel{bo
  body:not(.admin-mode) #chatPanel{width:calc(100vw - 16px);height:min(610px,max(160px,calc(100dvh - var(--oc632-chat-top) - var(--oc632-personal-space) - var(--oc632-viewport-bottom) - 8px)))}body:not(.admin-mode) #chatPanel.chat-minimized{height:auto;width:min(350px,calc(100vw - 16px))}}
 @media(max-width:350px){.topbar .live-caption{display:none}#communicationCorner{width:113px;max-width:113px}#actionCorner{max-width:calc(100% - 128px)}#personalCorner{max-width:calc(100% - 116px)}.oc-corner button,#actionCorner #livingDock button{padding:5px;gap:3px;font-size:10px}}
 @media(max-height:480px){#mapTools{max-height:min(260px,calc(100dvh - 150px))}body:not(.admin-mode) #chatPanel{height:max(125px,calc(100dvh - var(--oc632-chat-top) - 8px))}}
+
+/* Character Card compact layout - compatible with v1.2.2 and v1.3.0.
+   Only presentation changes. The existing button handlers and disabled states stay intact. */
+body:not(.admin-mode) #deskPanel:not([hidden]){
+  display:flex;
+  flex-direction:column;
+  width:340px;
+  padding:12px;
+  max-height:max(58px,calc(100dvh - var(--oc632-chat-top,132px) - var(--oc632-viewport-bottom,0px) - var(--oc632-personal-space,64px) - 8px));
+  overflow:hidden;
+}
+body:not(.admin-mode):has(#chatPanel:not([hidden]).chat-minimized) #deskPanel:not([hidden]){
+  max-height:max(58px,calc(100dvh - var(--oc632-chat-top,132px) - var(--oc632-viewport-bottom,0px) - var(--oc632-personal-space,64px) - 104px));
+}
+body:not(.admin-mode) #deskPanel>.panel-top{
+  flex:none;
+  padding:0 0 8px;
+  border-bottom:1px solid #52688b55;
+  margin-bottom:8px;
+}
+body:not(.admin-mode) #closeDesk{
+  flex:none;
+  width:34px;
+  height:34px;
+  font-size:23px;
+  line-height:1;
+  border-radius:9px;
+}
+body:not(.admin-mode) #deskPanel>#details{
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  padding:3px;
+  margin:-3px;
+}
+/* Match the existing peer action groups; don't restyle empty desks or admin cards. */
+body:not(.admin-mode) #deskPanel .detail-card:has(> .oc670-friend-actions,> .oc64-card-actions,> .oc62-highfive,> .quest-desk-card){
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  align-items:stretch;
+}
+body:not(.admin-mode) #deskPanel .detail-card:has(> .oc670-friend-actions,> .oc64-card-actions,> .oc62-highfive,> .quest-desk-card)>:not(button){
+  grid-column:1/-1;
+  min-width:0;
+}
+body:not(.admin-mode) #deskPanel .detail-card .oc614-profile-identity{margin:2px 0 6px}
+body:not(.admin-mode) #deskPanel .detail-card .oc614-profile-copy{min-width:0;overflow-wrap:anywhere}
+body:not(.admin-mode) #deskPanel .detail-card .oc670-friend-actions,
+body:not(.admin-mode) #deskPanel .detail-card .oc64-card-actions{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  margin:0;
+}
+body:not(.admin-mode) #deskPanel .detail-card .oc64-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+body:not(.admin-mode) #deskPanel .detail-card:has(> .oc670-friend-actions,> .oc64-card-actions,> .oc62-highfive,> .quest-desk-card)>button,
+body:not(.admin-mode) #deskPanel .detail-card :is(.oc670-friend-actions,.oc64-card-actions)>button{
+  width:100%;min-width:0;min-height:38px;height:auto;
+  margin:0;padding:6px 5px;
+  font-size:12px;line-height:1.35;
+  white-space:normal;overflow-wrap:anywhere;text-align:center;
+  justify-content:center;align-items:center;
+}
+@media(max-width:360px){
+  body:not(.admin-mode) #deskPanel:not([hidden]){width:calc(100% - 2 * var(--oc632-gap));padding:9px}
+  body:not(.admin-mode) #deskPanel .detail-card .oc670-friend-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
