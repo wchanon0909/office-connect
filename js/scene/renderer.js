@@ -374,17 +374,18 @@ function syncPets(p,t){
    if(a.roam){rootTarget.copy(root.worldToLocal(new T.Vector3((a.roam.p.x-(p.cols-1)/2)*1.82,.025,(a.roam.p.y-(p.rows-1)/2)*1.82)));facing=a.roam.angle;petRunning=!!a.roam.target&&a.roam.speed>.08;autoVoice=a.roam.voice;}
   }else{a.roam=null;a.retryRoam=0;}
   const vocal=autoVoice||window.OC120.voicing?.(c.id);
-  if(vocal&&!a.vocal){a.vocal=makeBubble('',({corgi:'โฮ่ง! โฮ่ง!',cat:'เมี้ยว~',rabbit:'ฟุดฟิด~'}[pet.species]),'speech');a.vocal.scale.multiplyScalar(.65);a.vocal.position.set(0,.83,0);a.g.add(a.vocal);window.OC120.sound?.(c.id,pet.species);changed=true;}
+  if(vocal&&!a.vocal){a.vocal=makeBubble('',({corgi:'โฮ่ง! โฮ่ง!',cat:'เมี้ยว~',rabbit:'ดมฟุดฟิด~'}[pet.species]),'speech');a.vocal.scale.multiplyScalar(.65);a.vocal.position.set(0,.83,0);a.g.add(a.vocal);window.OC120.sound?.(c.id,pet.species);changed=true;}
   else if(!vocal&&a.vocal){removeBubble(a.g,a.vocal);a.vocal=null;changed=true;}
 
   if(pat&&!carry){const touch=anchor.localToWorld(new T.Vector3(patSide,seat?.45:0,seat?-.10:-.56));if(!seat)touch.y=.025;rootTarget.lerp(root.worldToLocal(touch),pat);facing+= (seat?Math.PI/2:Math.PI)*pat;petCrouch(seat?null:w,pat);}
   const carrier=seat?seat:w?.body;
   if(hold&&carrier){const held=carrier.localToWorld(new T.Vector3(0,seat?.60:.77,seat?-.24:-.27));rootTarget.lerp(root.worldToLocal(held),hold);facing=angle+Math.PI/2*hold;}
+  const careEvent=!moving&&!carry&&!pat&&pet.mode==='follow'?window.OC120.carePhase?.(c.id):null,careWeight=petEnvelope(careEvent?.phase),carePlay=careEvent?.kind==='play'&&!reducedMotion?careWeight:0,careFeed=careEvent?.kind==='feed'?careWeight:0;
   const scale=1-.32*Math.max(hold,seat?pat:0),bob=petRunning&&!reducedMotion?(1-hold)*Math.abs(Math.sin(t*(roaming?.019:.013)))*(roaming?.065:.045):0;
-  rootTarget.y+=bob;if(a.g.position.distanceToSquared(rootTarget)>1e-7||Math.abs(a.g.rotation.y-facing)>.0005||Math.abs(a.g.scale.x-scale)>.0005||oldHold!==a.hold)changed=true;
+  rootTarget.y+=bob+carePlay*.10*Math.abs(Math.sin(t*.018));if(a.g.position.distanceToSquared(rootTarget)>1e-7||Math.abs(a.g.rotation.y-facing)>.0005||Math.abs(a.g.scale.x-scale)>.0005||oldHold!==a.hold)changed=true;
   a.g.position.copy(rootTarget);a.g.rotation.y=facing;a.g.scale.setScalar(scale);
   const stroke=phase==null||reducedMotion?0:Math.sin(phase*Math.PI*8)*pat;
-  const nod=.12*stroke+(vocal&&!reducedMotion?-.17*Math.abs(Math.sin(t*.017)):0),tail=a.tailRest+(reducedMotion?0:Math.sin(t*.023)*(.35*pat+(petRunning?.25:0)));
+  const nod=.12*stroke+careFeed*(.34+(reducedMotion?0:.12*Math.sin(t*.025)))-carePlay*.10*Math.abs(Math.sin(t*.02))+(vocal&&!reducedMotion?-.17*Math.abs(Math.sin(t*.017)):0),tail=a.tailRest+(reducedMotion?0:Math.sin(t*.023)*(.35*pat+.4*carePlay+(petRunning?.25:0)));
   if(a.head.rotation.x!==nod||a.tail.rotation.x!==tail){a.head.rotation.x=nod;a.tail.rotation.x=tail;changed=true;}
   for(let i=0;i<a.legs.length;i++){const rz=(petRunning&&!reducedMotion?Math.sin(t*(roaming?.022:.014)+(i===0||i===3?0:Math.PI))*(roaming?.50:.25)*(1-hold):0)-.40*hold;if(a.legs[i].rotation.x!==rz){a.legs[i].rotation.x=rz;changed=true;}}
   // Keep ordinary typing/emotes/appliances in charge when hands are busy.

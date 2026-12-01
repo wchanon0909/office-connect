@@ -13,3 +13,6 @@
 .oc120-dialog .oc122-rank-row span{overflow-wrap:anywhere}.oc120-dialog .oc122-rank-number{color:inherit;background:rgba(194,161,91,.18);border-radius:6px;text-align:center;padding:4px}.oc120-dialog .oc120-actions button[aria-pressed=true]{outline:2px solid #c2a15b;outline-offset:-2px}
 .oc120-dialog .oc122-notice{margin:0;color:inherit;font-weight:600}
 .oc120-dialog .oc122-notice:empty{display:none}
+
+/* OC130 collection and care */
+.oc130-stat,.oc130-shop-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.oc130-shop-row{border-bottom:1px solid rgba(125,151,179,.25);padding:8px 0}.oc130-shop-row span{overflow-wrap:anywhere}.oc130-shop-row button{flex-shrink:0}.oc130-stat strong{font-variant-numeric:tabular-nums}.oc120-dialog button:disabled{opacity:.5;cursor:not-allowed}
