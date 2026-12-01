@@ -317,27 +317,82 @@ function buildPet(species){const g=new T.Group(),fur=mat(species==='corgi'?0xc58
  const head=pivot(body,0,.35,-.19);ball(head,fur,0,0,0,.18,.17,.16);ball(head,cream,0,-.045,-.105,.12,.085,.08);ball(head,eye,0,-.035,-.17,.038,.023,.026);
  for(const x of [-.085,.085]){ball(head,eye,x,.035,-.13,.024,.029,.017);const ear=ball(head,fur,x*1.3,.15,0,.065,species==='rabbit'?.17:.105,.055);ear.rotation.z=x*2; if(species==='rabbit')ball(head,pink,x*1.3,.17,-.04,.035,.12,.018);}
  const legs=[];for(const x of [-.11,.11])for(const z of [-.13,.16])legs.push(ball(body,fur,x,.10,z,.065,.105,.065));
- const tail=ball(body,fur,0,.29,.25,.07,species==='rabbit'?.07:.14,.08);tail.rotation.x=species==='cat'?-.52:.55;if(species==='cat'){tail.scale.y=.25;tail.position.set(0,.39,.25);}ball(body,collar,0,.26,-.14,.155,.038,.15);return{g,body,legs,tail};}
-function syncPets(p,t){if(petRoot!==root){petGroups.clear();petRoot=root;}if(!root)return false;const seen=new Set();let changed=false;if(!window.OC120?.ready()){for(const a of petGroups.values())root.remove(a.g);changed=petGroups.size>0;petGroups.clear();return changed;}const time=window.OC50.now();for(const [k,desk] of deskGroups){const c=p.cells[k];if(!c||c.type!=='desk'||c.visualOnly||c.connection!=='online')continue;const pet=window.OC120?.pet(c.id);if(!pet||pet.mode==='hide')continue;const w=walkers.get(c.id),owner=w?.g||desk?.g;if(!owner||(!w&&!owner.userData.avatarSeat))continue;seen.add(c.id);let a=petGroups.get(c.id);if(!a||a.species!==pet.species){if(a)root.remove(a.g);a={...buildPet(pet.species),species:pet.species};root.add(a.g);petGroups.set(c.id,a);changed=true;}
- const angle=owner.rotation.y, seat=owner.userData.avatarSeat, local=seat?.position||{x:0,y:0,z:0};let x=owner.position.x+Math.cos(angle)*local.x+Math.sin(angle)*local.z,z=owner.position.z-Math.sin(angle)*local.x+Math.cos(angle)*local.z,y=.025;
- const m=window.OC50.motion(c.id,time),moving=!!w&&!!m?.moving;let facing=angle;
- if(pet.mode==='carry'){x-=Math.sin(angle)*.28;z-=Math.cos(angle)*.28;y=(seat?.position.y||0)+(seat?.position? .76:.89);}
- else if(moving){const trail=window.OC50.motion(c.id,time-300);if(trail){x=(trail.x-(p.cols-1)/2)*1.82;z=(trail.y-(p.rows-1)/2)*1.82;facing=trail.angle;}}
- else{x+=Math.cos(angle)*.47;z-=Math.sin(angle)*.47;}
- const bob=moving&&!reducedMotion&&pet.mode!=='carry'?Math.abs(Math.sin(t*.013))*.045:0;
- if(Math.abs(a.g.position.x-x)+Math.abs(a.g.position.y-y-bob)+Math.abs(a.g.position.z-z)+Math.abs(a.g.rotation.y-facing)>.0005)changed=true;
- a.g.position.set(x,y+bob,z);a.g.rotation.y=facing;const wiggle=window.OC120?.patting(c.id)&&!reducedMotion;const scale=wiggle?1+.10*Math.sin(t*.018):1;if(a.body.scale.x!==scale){a.body.scale.setScalar(scale);changed=true;}for(let i=0;i<a.legs.length;i++){const rz=moving&&!reducedMotion&&pet.mode!=='carry'?Math.sin(t*.014+i*Math.PI)*.25:0;if(a.legs[i].rotation.x!==rz){a.legs[i].rotation.x=rz;changed=true;}}
+ const tail=ball(body,fur,0,.29,.25,.07,species==='rabbit'?.07:.14,.08);tail.rotation.x=species==='cat'?-.52:.55;if(species==='cat'){tail.scale.y=.25;tail.position.set(0,.39,.25);}ball(body,collar,0,.26,-.14,.155,.038,.15);return{g,body,head,legs,tail,tailRest:tail.rotation.x};}
+// Pet poses are a visual layer applied after the normal social/movement rig.
+// Restore the underlying pose before the next frame; never mutate movement data.
+const petPoseUndo=[];
+function clearPetPoses(){for(const undo of petPoseUndo)undo();petPoseUndo.length=0;}
+const petClamp=x=>Math.max(0,Math.min(1,x));
+const petEase=x=>{x=petClamp(x);return x*x*(3-2*x);};
+function petEnvelope(u){return u==null?0:Math.min(petEase(u/.28),petEase((1-u)/.27));}
+function petArmJoint(s,h,bend,l=.18){
+ const d=h.map((v,i)=>v-s[i]),raw=Math.hypot(...d),r=Math.max(.015,Math.min(2*l-.002,raw));
+ const v=raw>1e-8?d.map(x=>x/raw):[0,-1,0];
+ const dot=bend.reduce((sum,x,i)=>sum+x*v[i],0);let n=bend.map((x,i)=>x-dot*v[i]);let len=Math.hypot(...n);
+ if(len<1e-6){const axis=Math.abs(v[0])<.8?[1,0,0]:[0,0,1],q=axis.reduce((sum,x,i)=>sum+x*v[i],0);n=axis.map((x,i)=>x-q*v[i]);len=Math.hypot(...n);}
+ const lift=Math.sqrt(Math.max(0,l*l-r*r/4));
+ return {elbow:s.map((x,i)=>x+v[i]*r/2+n[i]/len*lift),hand:s.map((x,i)=>x+v[i]*r)};
+}
+function petRig(owner,w,c){
+ const seat=owner.userData.avatarSeat,parent=seat?owner.userData.avatarUpper:w?.body,original=seat?owner.userData.typing:w?.arms;
+ if(!parent||original?.length!==2||owner.userData.sleepPose)return null;
+ let rig=parent.userData.petRig;if(rig)return rig;
+ const pal=avatarPalette(c.id),full=['blazer','cardigan','hoodie','knit','jacket','uniform','sweater','turtleneck'].includes(pal.outfit);
+ const arms=original.map((o,i)=>{const joint=pivot(parent,o.position.x,o.position.y,o.position.z),elbow=pivot(joint,0,-.18,0);ball(joint,pal.shirt,0,-.09,0,.067,.115,.073);box(elbow,full?pal.shirt:pal.skin,0,-.075,0,.105,.15,.106);ball(elbow,pal.skin,0,-.18,0,.055,.073,.056);joint.visible=false;return{joint,elbow,original:o,originalElbow:seat?null:w.elbows[i],side:i?1:-1};});
+ rig={parent,arms};parent.userData.petRig=rig;return rig;
+}
+const petDown=new T.Vector3(0,-1,0);
+function aimPetArm(rig,i,worldTarget,weight=1){const a=rig.arms[i],rest=a.originalElbow?a.originalElbow.localToWorld(new T.Vector3(0,-.18,0)):a.original.localToWorld(new T.Vector3(0,-.115,-.285));const target=rig.parent.worldToLocal(rest.lerp(worldTarget,weight)),s=a.joint.position.toArray(),k=petArmJoint(s,target.toArray(),[a.side*.85,-.65,.25]);
+ const e=new T.Vector3(...k.elbow),h=new T.Vector3(...k.hand),dir=e.clone().sub(a.joint.position).normalize(),lower=h.sub(e).normalize();
+ a.joint.quaternion.setFromUnitVectors(petDown,dir);a.elbow.quaternion.setFromUnitVectors(petDown,lower.applyQuaternion(a.joint.quaternion.clone().invert()));
+ const old=a.original.visible;a.original.visible=false;a.joint.visible=true;petPoseUndo.push(()=>{a.original.visible=old;a.joint.visible=false;});
+}
+function petSave(o){if(!o)return;const p=o.position.clone(),q=o.quaternion.clone();petPoseUndo.push(()=>{o.position.copy(p);o.quaternion.copy(q);});}
+function petCrouch(w,weight){if(!w?.elbows||!weight)return;for(const o of [w.body,w.head,...w.legs,...w.knees])petSave(o);w.body.position.y-=.16*weight;w.body.rotation.x-=.37*weight;w.head.rotation.x-=.13*weight;for(let i=0;i<2;i++){w.legs[i].rotation.x+=.90*weight;w.knees[i].rotation.x-=1.58*weight;}}
+function syncPets(p,t){
+ if(petRoot!==root){petGroups.clear();petRoot=root;}if(!root)return false;
+ const seen=new Set();let changed=false;if(!window.OC120?.ready()){for(const a of petGroups.values())root.remove(a.g);changed=petGroups.size>0;petGroups.clear();return changed;}
+ const time=window.OC50.now();
+ for(const [k,desk] of deskGroups){const c=p.cells[k];if(!c||c.type!=='desk'||c.visualOnly||c.connection!=='online')continue;const pet=window.OC120.pet(c.id);if(!pet||pet.mode==='hide')continue;
+  const w=walkers.get(c.id),owner=w?.g||desk?.g;if(!owner||(!w&&!owner.userData.avatarSeat))continue;seen.add(c.id);let a=petGroups.get(c.id);const fresh=!a||a.species!==pet.species;
+  if(fresh){if(a)root.remove(a.g);a={...buildPet(pet.species),species:pet.species,hold:0,last:t};root.add(a.g);petGroups.set(c.id,a);changed=true;}
+  const dt=Math.max(0,Math.min(100,t-a.last));a.last=t;const seat=owner.userData.avatarSeat,anchor=seat||owner,angle=owner.rotation.y,m=window.OC50.motion(c.id,time),moving=!!w&&!!m?.moving;
+  const event=window.OC52_SOCIAL?.event(c.id,time),occupied=!!owner.userData.applianceActive||!!owner.userData.sleepPose||m?.gesture!=null||!!(event&&event.kind!=='speech'&&event.expires_ms!==Number.MAX_SAFE_INTEGER)||m?.pose==='lean';
+  const canPose=!occupied&&(seat?!!owner.userData.typing:!!w?.elbows),carry=canPose&&pet.mode==='carry';
+  const phase=canPose&&!moving?window.OC120.patPhase?.(c.id):null,pat=petEnvelope(phase),targetHold=carry?1:0,oldHold=a.hold;
+  a.hold=fresh||reducedMotion?targetHold:Math.max(0,Math.min(1,a.hold+Math.sign(targetHold-a.hold)*Math.min(Math.abs(targetHold-a.hold),dt/460)));
+  const hold=petEase(a.hold),floor=anchor.localToWorld(new T.Vector3(.47,0,0));floor.y=.025;
+  let facing=angle;
+  if(moving){const trail=window.OC50.motion(c.id,time-300);if(trail){floor.x=(trail.x-(p.cols-1)/2)*1.82;floor.z=(trail.y-(p.rows-1)/2)*1.82;facing=trail.angle;}}
+  const rootTarget=root.worldToLocal(floor),patSide=seat?.34:.30;
+  if(pat&&!carry){const touch=anchor.localToWorld(new T.Vector3(patSide,seat?.45:0,seat?-.10:-.56));if(!seat)touch.y=.025;rootTarget.lerp(root.worldToLocal(touch),pat);facing+= (seat?Math.PI/2:Math.PI)*pat;petCrouch(seat?null:w,pat);}
+  const carrier=seat?seat:w?.body;
+  if(hold&&carrier){const held=carrier.localToWorld(new T.Vector3(0,seat?.60:.77,seat?-.24:-.27));rootTarget.lerp(root.worldToLocal(held),hold);facing=angle+Math.PI/2*hold;}
+  const scale=1-.32*Math.max(hold,seat?pat:0),bob=moving&&!reducedMotion?(1-hold)*Math.abs(Math.sin(t*.013))*.045:0;
+  rootTarget.y+=bob;if(a.g.position.distanceToSquared(rootTarget)>1e-7||Math.abs(a.g.rotation.y-facing)>.0005||Math.abs(a.g.scale.x-scale)>.0005||oldHold!==a.hold)changed=true;
+  a.g.position.copy(rootTarget);a.g.rotation.y=facing;a.g.scale.setScalar(scale);
+  const stroke=phase==null||reducedMotion?0:Math.sin(phase*Math.PI*8)*pat;
+  const nod=.12*stroke,tail=a.tailRest+(reducedMotion?0:Math.sin(t*.023)*.35*pat);
+  if(a.head.rotation.x!==nod||a.tail.rotation.x!==tail){a.head.rotation.x=nod;a.tail.rotation.x=tail;changed=true;}
+  for(let i=0;i<a.legs.length;i++){const rz=(moving&&!reducedMotion?Math.sin(t*.014+i*Math.PI)*.25*(1-hold):0)-.40*hold;if(a.legs[i].rotation.x!==rz){a.legs[i].rotation.x=rz;changed=true;}}
+  // Keep ordinary typing/emotes/appliances in charge when hands are busy.
+  if(canPose&&(pat||hold>.12)){const rig=petRig(owner,w,c);if(rig){
+   if(hold>.12){for(let i=0;i<2;i++){const side=i?1:-1;const hand=a.g.localToWorld(new T.Vector3(-.07,.09,side*.18));if(pat&&i===0)hand.copy(a.head.localToWorld(new T.Vector3(0,.17+stroke*.018,-.015+stroke*.035)));aimPetArm(rig,i,hand,petEase(Math.min(1,hold/.7)));}}
+   else if(pat>.10){const hand=a.head.localToWorld(new T.Vector3(0,.18+stroke*.025,-.025+stroke*.045));aimPetArm(rig,1,hand,petEase(Math.min(1,pat/.7)));}
+   if(pat||oldHold!==a.hold||moving)changed=true;
+  }}
  }
- for(const [id,a] of petGroups)if(!seen.has(id)){root.remove(a.g);petGroups.delete(id);changed=true;}return changed;}
+ for(const [id,a] of petGroups)if(!seen.has(id)){root.remove(a.g);petGroups.delete(id);changed=true;}return changed;
+}
 
-let lastFrame=0,lastShadow=0,lastDeskCheck=0,activeMotion=false;function animateFrame(t){requestAnimationFrame(animateFrame);if(document.hidden||host.hidden||api.isEditing()||!root||t-lastFrame<(activeMotion?33:66))return;lastFrame=t;const p=api.getMap();let changed=false;if(t-lastDeskCheck>=66){changed=refreshDeskVisuals(p);lastDeskCheck=t;}let walking=updateWalkers(p),doors=updateDoors(p),typing=false;activeMotion=walking||doors;
+let lastFrame=0,lastShadow=0,lastDeskCheck=0,activeMotion=false;function animateFrame(t){requestAnimationFrame(animateFrame);if(document.hidden||host.hidden||api.isEditing()||!root||t-lastFrame<(activeMotion?33:66))return;lastFrame=t;clearPetPoses();const p=api.getMap();let changed=false;if(t-lastDeskCheck>=66){changed=refreshDeskVisuals(p);lastDeskCheck=t;}let walking=updateWalkers(p),doors=updateDoors(p),typing=false;activeMotion=walking||doors;
  if(!reducedMotion)for(const [k,d] of deskGroups){const g=d.g,upper=g.userData.avatarUpper,started=g.userData.seatIntro;if(upper&&Number.isFinite(started)){const u=Math.max(0,Math.min(1,(t-started)/360)),f=movement?.smooth(u)??u;upper.position.y=.57+.11*(1-f);upper.rotation.x=-.16*Math.sin(Math.PI*u);typing=true;if(u>=1)g.userData.seatIntro=null;}const arms=g.userData.typing;if(!arms)continue;typing=true;const phase=t*.007+(Number(k.split(',')[0])||0)*.3;arms[0].rotation.x=Math.sin(phase)*.055;arms[1].rotation.x=Math.sin(phase+2.1)*.055;}
- const pets=syncPets(p,t),social=socialFrame(p,t);if((walking||doors||social||pets)&&t-lastShadow>200){renderer.shadowMap.needsUpdate=true;lastShadow=t;}if(changed||walking||doors||typing||social||pets)render();
+ const social=socialFrame(p,t),pets=syncPets(p,t);activeMotion=walking||doors||pets;if((walking||doors||social||pets)&&t-lastShadow>200){renderer.shadowMap.needsUpdate=true;lastShadow=t;}if(changed||walking||doors||typing||social||pets)render();
 }
 requestAnimationFrame(animateFrame);
 let editorWas3D=false;
-function sync(){const edit=api.isEditing(),draft3D=edit&&api.studioState?.().mode==='3d',p=api.getMap(),s=geometrySignature(p);document.body.classList.toggle('three-ready',!edit||draft3D);document.body.classList.toggle('studio-3d',draft3D);host.hidden=edit&&!draft3D;document.getElementById('stage').hidden=!host.hidden;if(edit&&!draft3D){editorWas3D=false;document.getElementById('cameraControls').hidden=true;document.getElementById('viewSettings').setAttribute('aria-expanded','false');api.hideHover();return;}const changed=s!==signature,enter=draft3D&&!editorWas3D,exit=!edit&&editorWas3D;editorWas3D=draft3D;const nextSeat=view.seatKey(p),seatChanged=window.OC41?.isReady()===true&&seatViewKey!==nextSeat;if(window.OC41?.isReady()===true)seatViewKey=nextSeat;if(changed){const first=!signature;let previous;try{previous=JSON.parse(signature);}catch{}signature=s;rebuild(p);if(!edit){updateWalkers(p);updateDoors(p);}if(enter){elevation=45;azimuth=45;document.getElementById('elevation').value=elevation;document.getElementById('elevationValue').textContent=elevation+'°';fit();}else if(first||exit||previous?.cols!==p.cols||previous?.rows!==p.rows||(!edit&&seatChanged&&view.mode()==='desk'))resetView();else cameraUpdate();}else{if(!edit){refreshDeskVisuals(p);updateWalkers(p);updateDoors(p);}highlight(api.getSelected());if(enter){elevation=45;azimuth=45;fit();}else if(!edit&&seatChanged&&view.mode()==='desk')resetView();else cameraUpdate();}sync670Decor(p);sync670Board(p);sync673Album(p);sync674Boards(p);render();}
-function updateBubbles(){const p=api.getMap();for(const [k,d] of deskGroups){const c=p.cells[k];if(!c||c.type!=='desk')continue;for(const child of [...d.g.children])if(child.userData.presenceMarker||child.userData.headStatusMarker)removeBubble(d.g,child);d.g.userData.headStatusSignature=null;if(c.connection==='online')drawPresence(d.g,c,executiveDeskIds.has(c.id));d.g.userData.socialSignature=null;}for(const w of walkers.values()){w.g.userData.headStatusSignature=null;w.g.userData.socialSignature=null;}updateWalkers(p);render();}
+function sync(){clearPetPoses();const edit=api.isEditing(),draft3D=edit&&api.studioState?.().mode==='3d',p=api.getMap(),s=geometrySignature(p);document.body.classList.toggle('three-ready',!edit||draft3D);document.body.classList.toggle('studio-3d',draft3D);host.hidden=edit&&!draft3D;document.getElementById('stage').hidden=!host.hidden;if(edit&&!draft3D){editorWas3D=false;document.getElementById('cameraControls').hidden=true;document.getElementById('viewSettings').setAttribute('aria-expanded','false');api.hideHover();return;}const changed=s!==signature,enter=draft3D&&!editorWas3D,exit=!edit&&editorWas3D;editorWas3D=draft3D;const nextSeat=view.seatKey(p),seatChanged=window.OC41?.isReady()===true&&seatViewKey!==nextSeat;if(window.OC41?.isReady()===true)seatViewKey=nextSeat;if(changed){const first=!signature;let previous;try{previous=JSON.parse(signature);}catch{}signature=s;rebuild(p);if(!edit){updateWalkers(p);updateDoors(p);}if(enter){elevation=45;azimuth=45;document.getElementById('elevation').value=elevation;document.getElementById('elevationValue').textContent=elevation+'°';fit();}else if(first||exit||previous?.cols!==p.cols||previous?.rows!==p.rows||(!edit&&seatChanged&&view.mode()==='desk'))resetView();else cameraUpdate();}else{if(!edit){refreshDeskVisuals(p);updateWalkers(p);updateDoors(p);}highlight(api.getSelected());if(enter){elevation=45;azimuth=45;fit();}else if(!edit&&seatChanged&&view.mode()==='desk')resetView();else cameraUpdate();}sync670Decor(p);sync670Board(p);sync673Album(p);sync674Boards(p);render();}
+function updateBubbles(){clearPetPoses();const p=api.getMap();for(const [k,d] of deskGroups){const c=p.cells[k];if(!c||c.type!=='desk')continue;for(const child of [...d.g.children])if(child.userData.presenceMarker||child.userData.headStatusMarker)removeBubble(d.g,child);d.g.userData.headStatusSignature=null;if(c.connection==='online')drawPresence(d.g,c,executiveDeskIds.has(c.id));d.g.userData.socialSignature=null;}for(const w of walkers.values()){w.g.userData.headStatusSignature=null;w.g.userData.socialSignature=null;}updateWalkers(p);render();}
 
 
 function zoomTo(n){scale=Math.max(.25,Math.min(5,n));api.showZoom(scale);api.setZoomValue(scale);cameraUpdate();}
