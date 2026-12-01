@@ -1,0 +1,6 @@
+/* Pet controls are a separate row immediately below the walking dock. */
+#actionCorner #oc121PetDock[hidden],#actionCorner:has(#livingDock[hidden]) #oc121PetDock{display:none!important}
+#oc121PetDock{display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%;padding:5px;border:1px solid #506b68;border-radius:12px;background:#192e32ee;pointer-events:auto;box-sizing:border-box}
+#oc121PetDock button{min-height:34px;max-width:100%;padding:6px 9px;border:1px solid #526e71;border-radius:8px;background:#28474a;color:#e4f6f2;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+#oc121PetDock button[aria-pressed=true]{background:#3e7268;border-color:#95d1b9}#oc121PetDock button:disabled{opacity:.45;cursor:not-allowed}#oc121PetDock button:focus-visible{outline:2px solid #b3edd6;outline-offset:1px}#oc121PetDock .oc121-manage{max-width:150px}#oc121PetDock .oc121-error{flex-basis:100%;font-size:11px;color:#ffb8a9;overflow-wrap:anywhere}
+@media(max-width:720px){#oc121PetDock{gap:3px;padding:4px}#oc121PetDock button{font-size:10px;min-height:32px;padding:5px 6px}}

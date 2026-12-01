@@ -351,11 +351,11 @@ function petSave(o){if(!o)return;const p=o.position.clone(),q=o.quaternion.clone
 function petCrouch(w,weight){if(!w?.elbows||!weight)return;for(const o of [w.body,w.head,...w.legs,...w.knees])petSave(o);w.body.position.y-=.16*weight;w.body.rotation.x-=.37*weight;w.head.rotation.x-=.13*weight;for(let i=0;i<2;i++){w.legs[i].rotation.x+=.90*weight;w.knees[i].rotation.x-=1.58*weight;}}
 function syncPets(p,t){
  if(petRoot!==root){petGroups.clear();petRoot=root;}if(!root)return false;
- const seen=new Set();let changed=false;if(!window.OC120?.ready()){for(const a of petGroups.values())root.remove(a.g);changed=petGroups.size>0;petGroups.clear();return changed;}
+ const seen=new Set();let changed=false;if(!window.OC120?.ready()){for(const a of petGroups.values()){disposeBubbles(a.g);root.remove(a.g);}changed=petGroups.size>0;petGroups.clear();return changed;}
  const time=window.OC50.now();
  for(const [k,desk] of deskGroups){const c=p.cells[k];if(!c||c.type!=='desk'||c.visualOnly||c.connection!=='online')continue;const pet=window.OC120.pet(c.id);if(!pet||pet.mode==='hide')continue;
   const w=walkers.get(c.id),owner=w?.g||desk?.g;if(!owner||(!w&&!owner.userData.avatarSeat))continue;seen.add(c.id);let a=petGroups.get(c.id);const fresh=!a||a.species!==pet.species;
-  if(fresh){if(a)root.remove(a.g);a={...buildPet(pet.species),species:pet.species,hold:0,last:t};root.add(a.g);petGroups.set(c.id,a);changed=true;}
+  if(fresh){if(a){disposeBubbles(a.g);root.remove(a.g);}a={...buildPet(pet.species),species:pet.species,hold:0,last:t};root.add(a.g);petGroups.set(c.id,a);changed=true;}
   const dt=Math.max(0,Math.min(100,t-a.last));a.last=t;const seat=owner.userData.avatarSeat,anchor=seat||owner,angle=owner.rotation.y,m=window.OC50.motion(c.id,time),moving=!!w&&!!m?.moving;
   const event=window.OC52_SOCIAL?.event(c.id,time),occupied=!!owner.userData.applianceActive||!!owner.userData.sleepPose||m?.gesture!=null||!!(event&&event.kind!=='speech'&&event.expires_ms!==Number.MAX_SAFE_INTEGER)||m?.pose==='lean';
   const canPose=!occupied&&(seat?!!owner.userData.typing:!!w?.elbows),carry=canPose&&pet.mode==='carry';
@@ -365,16 +365,28 @@ function syncPets(p,t){
   let facing=angle;
   if(moving){const trail=window.OC50.motion(c.id,time-300);if(trail){floor.x=(trail.x-(p.cols-1)/2)*1.82;floor.z=(trail.y-(p.rows-1)/2)*1.82;facing=trail.angle;}}
   const rootTarget=root.worldToLocal(floor),patSide=seat?.34:.30;
+  // Roam only while the owner is stationary. Respect the existing geometry field.
+  const roamAPI=window.OC121_ROAM,roaming=pet.mode==='roam'&&!moving&&!pat&&!carry&&a.hold===0&&!!navField&&!!roamAPI;
+  let petRunning=moving,autoVoice=false;
+  if(roaming){const toGrid=v=>({x:v.x/1.82+(p.cols-1)/2,y:v.z/1.82+(p.rows-1)/2});const center=toGrid(anchor.localToWorld(new T.Vector3())),preferred=toGrid(floor);
+   if(!a.roam&&t>=(a.retryRoam||0)){a.retryRoam=t+1000;a.roam=roamAPI.create(navField,center,preferred,t);if(a.roam)a.roam.angle=angle;}
+   if(a.roam)a.roam=roamAPI.step(a.roam,navField,center,t,dt);
+   if(a.roam){rootTarget.copy(root.worldToLocal(new T.Vector3((a.roam.p.x-(p.cols-1)/2)*1.82,.025,(a.roam.p.y-(p.rows-1)/2)*1.82)));facing=a.roam.angle;petRunning=!!a.roam.target&&a.roam.speed>.08;autoVoice=a.roam.voice;}
+  }else{a.roam=null;a.retryRoam=0;}
+  const vocal=autoVoice||window.OC120.voicing?.(c.id);
+  if(vocal&&!a.vocal){a.vocal=makeBubble('',({corgi:'โฮ่ง! โฮ่ง!',cat:'เมี้ยว~',rabbit:'ฟุดฟิด~'}[pet.species]),'speech');a.vocal.scale.multiplyScalar(.65);a.vocal.position.set(0,.83,0);a.g.add(a.vocal);window.OC120.sound?.(c.id,pet.species);changed=true;}
+  else if(!vocal&&a.vocal){removeBubble(a.g,a.vocal);a.vocal=null;changed=true;}
+
   if(pat&&!carry){const touch=anchor.localToWorld(new T.Vector3(patSide,seat?.45:0,seat?-.10:-.56));if(!seat)touch.y=.025;rootTarget.lerp(root.worldToLocal(touch),pat);facing+= (seat?Math.PI/2:Math.PI)*pat;petCrouch(seat?null:w,pat);}
   const carrier=seat?seat:w?.body;
   if(hold&&carrier){const held=carrier.localToWorld(new T.Vector3(0,seat?.60:.77,seat?-.24:-.27));rootTarget.lerp(root.worldToLocal(held),hold);facing=angle+Math.PI/2*hold;}
-  const scale=1-.32*Math.max(hold,seat?pat:0),bob=moving&&!reducedMotion?(1-hold)*Math.abs(Math.sin(t*.013))*.045:0;
+  const scale=1-.32*Math.max(hold,seat?pat:0),bob=petRunning&&!reducedMotion?(1-hold)*Math.abs(Math.sin(t*(roaming?.019:.013)))*(roaming?.065:.045):0;
   rootTarget.y+=bob;if(a.g.position.distanceToSquared(rootTarget)>1e-7||Math.abs(a.g.rotation.y-facing)>.0005||Math.abs(a.g.scale.x-scale)>.0005||oldHold!==a.hold)changed=true;
   a.g.position.copy(rootTarget);a.g.rotation.y=facing;a.g.scale.setScalar(scale);
   const stroke=phase==null||reducedMotion?0:Math.sin(phase*Math.PI*8)*pat;
-  const nod=.12*stroke,tail=a.tailRest+(reducedMotion?0:Math.sin(t*.023)*.35*pat);
+  const nod=.12*stroke+(vocal&&!reducedMotion?-.17*Math.abs(Math.sin(t*.017)):0),tail=a.tailRest+(reducedMotion?0:Math.sin(t*.023)*(.35*pat+(petRunning?.25:0)));
   if(a.head.rotation.x!==nod||a.tail.rotation.x!==tail){a.head.rotation.x=nod;a.tail.rotation.x=tail;changed=true;}
-  for(let i=0;i<a.legs.length;i++){const rz=(moving&&!reducedMotion?Math.sin(t*.014+i*Math.PI)*.25*(1-hold):0)-.40*hold;if(a.legs[i].rotation.x!==rz){a.legs[i].rotation.x=rz;changed=true;}}
+  for(let i=0;i<a.legs.length;i++){const rz=(petRunning&&!reducedMotion?Math.sin(t*(roaming?.022:.014)+(i===0||i===3?0:Math.PI))*(roaming?.50:.25)*(1-hold):0)-.40*hold;if(a.legs[i].rotation.x!==rz){a.legs[i].rotation.x=rz;changed=true;}}
   // Keep ordinary typing/emotes/appliances in charge when hands are busy.
   if(canPose&&(pat||hold>.12)){const rig=petRig(owner,w,c);if(rig){
    if(hold>.12){for(let i=0;i<2;i++){const side=i?1:-1;const hand=a.g.localToWorld(new T.Vector3(-.07,.09,side*.18));if(pat&&i===0)hand.copy(a.head.localToWorld(new T.Vector3(0,.17+stroke*.018,-.015+stroke*.035)));aimPetArm(rig,i,hand,petEase(Math.min(1,hold/.7)));}}
@@ -382,7 +394,7 @@ function syncPets(p,t){
    if(pat||oldHold!==a.hold||moving)changed=true;
   }}
  }
- for(const [id,a] of petGroups)if(!seen.has(id)){root.remove(a.g);petGroups.delete(id);changed=true;}return changed;
+ for(const [id,a] of petGroups)if(!seen.has(id)){disposeBubbles(a.g);root.remove(a.g);petGroups.delete(id);changed=true;}return changed;
 }
 
 let lastFrame=0,lastShadow=0,lastDeskCheck=0,activeMotion=false;function animateFrame(t){requestAnimationFrame(animateFrame);if(document.hidden||host.hidden||api.isEditing()||!root||t-lastFrame<(activeMotion?33:66))return;lastFrame=t;clearPetPoses();const p=api.getMap();let changed=false;if(t-lastDeskCheck>=66){changed=refreshDeskVisuals(p);lastDeskCheck=t;}let walking=updateWalkers(p),doors=updateDoors(p),typing=false;activeMotion=walking||doors;
