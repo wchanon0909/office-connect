@@ -311,13 +311,13 @@ function socialFrame(p,t){let changed=false;for(const [k,d] of deskGroups){const
  for(const [id,w] of walkers){const m=window.OC50.motion(id);const using=!!w.g.userData.applianceActive;if(using)w.g.userData.socialAnimated=false;const visible=!!m&&!m.moving&&!m.returning&&m.gesture==null&&!using;if(socialMarker(w.g,id,m?.pose||'stand',m?.pose==='seat'?w.g.userData.typing:w.arms,visible,t))changed=true;const e=visible?window.OC52_SOCIAL?.event(id):null;if(socialRig(w,id,m,e,window.OC50.now()))changed=true;if(publicBubble(w.g,id,m?.pose||'stand',!!m,window.OC673?.speaker(id)))changed=true;}return changed;}
 
 // OC120 starter companions: shared meshes, no per-frame network operations.
-const petGroups=new Map();let petRoot=null;
+const petGroups=new Map();let petRoot=null;const petHatGeometry=new T.ConeGeometry(.09,.20,12);
 function buildPet(species){const g=new T.Group(),fur=mat(species==='corgi'?0xc58b4c:species==='cat'?0xdc8650:0xe1d8cf),cream=mat(0xf4ead8),eye=mat(0x27252b),pink=mat(0xd99b9e),collar=mat(0x5b9cba);const body=pivot(g,0,0,0);
  ball(body,fur,0,.22,.03,.18,.16,.25);ball(body,cream,0,.23,-.11,.15,.15,.14);
  const head=pivot(body,0,.35,-.19);ball(head,fur,0,0,0,.18,.17,.16);ball(head,cream,0,-.045,-.105,.12,.085,.08);ball(head,eye,0,-.035,-.17,.038,.023,.026);
  for(const x of [-.085,.085]){ball(head,eye,x,.035,-.13,.024,.029,.017);const ear=ball(head,fur,x*1.3,.15,0,.065,species==='rabbit'?.17:.105,.055);ear.rotation.z=x*2; if(species==='rabbit')ball(head,pink,x*1.3,.17,-.04,.035,.12,.018);}
  const legs=[];for(const x of [-.11,.11])for(const z of [-.13,.16])legs.push(ball(body,fur,x,.10,z,.065,.105,.065));
- const tail=ball(body,fur,0,.29,.25,.07,species==='rabbit'?.07:.14,.08);tail.rotation.x=species==='cat'?-.52:.55;if(species==='cat'){tail.scale.y=.25;tail.position.set(0,.39,.25);}ball(body,collar,0,.26,-.14,.155,.038,.15);return{g,body,head,legs,tail,tailRest:tail.rotation.x};}
+ const tail=ball(body,fur,0,.29,.25,.07,species==='rabbit'?.07:.14,.08);tail.rotation.x=species==='cat'?-.52:.55;if(species==='cat'){tail.scale.y=.25;tail.position.set(0,.39,.25);}ball(body,collar,0,.26,-.14,.155,.038,.15);const extras={};for(const [key,color] of [['red_bow',0xd44854],['blue_bow',0x4188d6]]){const item=pivot(body,0,.28,-.265);const m=mat(color);for(const side of [-1,1]){const wing=ball(item,m,side*.058,0,0,.065,.043,.026);wing.rotation.z=side*.35;}ball(item,m,0,0,-.008,.034,.035,.03);extras[key]=item;}const bell=pivot(body,0,.215,-.265);ball(bell,mat(0xe7bc54,.35,.5),0,0,0,.047,.048,.045);box(bell,eye,0,-.015,-.042,.045,.008,.008);extras.gold_bell=bell;const hat=pivot(head,0,.17,.02);const hm=mat(0x9670c5);round(hat,hm,0,.014,0,.118,.025);const cone=new T.Mesh(petHatGeometry,hm);cone.position.y=.115;hat.add(cone);ball(hat,mat(0xffd96f),0,.22,0,.035,.035,.035);extras.party_hat=hat;for(const o of Object.values(extras))o.visible=false;return{g,body,head,legs,tail,tailRest:tail.rotation.x,extras,accessory:'none'};}
 // Pet poses are a visual layer applied after the normal social/movement rig.
 // Restore the underlying pose before the next frame; never mutate movement data.
 const petPoseUndo=[];
@@ -356,7 +356,7 @@ function syncPets(p,t){
  for(const [k,desk] of deskGroups){const c=p.cells[k];if(!c||c.type!=='desk'||c.visualOnly||c.connection!=='online')continue;const pet=window.OC120.pet(c.id);if(!pet||pet.mode==='hide')continue;
   const w=walkers.get(c.id),owner=w?.g||desk?.g;if(!owner||(!w&&!owner.userData.avatarSeat))continue;seen.add(c.id);let a=petGroups.get(c.id);const fresh=!a||a.species!==pet.species;
   if(fresh){if(a){disposeBubbles(a.g);root.remove(a.g);}a={...buildPet(pet.species),species:pet.species,hold:0,last:t};root.add(a.g);petGroups.set(c.id,a);changed=true;}
-  const dt=Math.max(0,Math.min(100,t-a.last));a.last=t;const seat=owner.userData.avatarSeat,anchor=seat||owner,angle=owner.rotation.y,m=window.OC50.motion(c.id,time),moving=!!w&&!!m?.moving;
+  const accessory=window.OC120.outfit?.(c.id,pet.species)||'none';if(a.accessory!==accessory){for(const [key,o] of Object.entries(a.extras))o.visible=key===accessory;a.accessory=accessory;changed=true;}const dt=Math.max(0,Math.min(100,t-a.last));a.last=t;const seat=owner.userData.avatarSeat,anchor=seat||owner,angle=owner.rotation.y,m=window.OC50.motion(c.id,time),moving=!!w&&!!m?.moving;
   const event=window.OC52_SOCIAL?.event(c.id,time),occupied=!!owner.userData.applianceActive||!!owner.userData.sleepPose||m?.gesture!=null||!!(event&&event.kind!=='speech'&&event.expires_ms!==Number.MAX_SAFE_INTEGER)||m?.pose==='lean';
   const canPose=!occupied&&(seat?!!owner.userData.typing:!!w?.elbows),carry=canPose&&pet.mode==='carry';
   const phase=canPose&&!moving?window.OC120.patPhase?.(c.id):null,pat=petEnvelope(phase),targetHold=carry?1:0,oldHold=a.hold;
@@ -373,7 +373,7 @@ function syncPets(p,t){
    if(a.roam)a.roam=roamAPI.step(a.roam,navField,center,t,dt);
    if(a.roam){rootTarget.copy(root.worldToLocal(new T.Vector3((a.roam.p.x-(p.cols-1)/2)*1.82,.025,(a.roam.p.y-(p.rows-1)/2)*1.82)));facing=a.roam.angle;petRunning=!!a.roam.target&&a.roam.speed>.08;autoVoice=a.roam.voice;}
   }else{a.roam=null;a.retryRoam=0;}
-  const vocal=autoVoice||window.OC120.voicing?.(c.id);
+  const friend=petEnvelope(window.OC120.friendPhase?.(c.id));if(friend&&!a.friendBubble){a.friendBubble=makeBubble('','♡','speech');a.friendBubble.scale.multiplyScalar(.65);a.friendBubble.position.set(0,.83,0);a.g.add(a.friendBubble);changed=true;}else if(!friend&&a.friendBubble){removeBubble(a.g,a.friendBubble);a.friendBubble=null;changed=true;}const vocal=autoVoice||window.OC120.voicing?.(c.id);
   if(vocal&&!a.vocal){a.vocal=makeBubble('',({corgi:'โฮ่ง! โฮ่ง!',cat:'เมี้ยว~',rabbit:'ดมฟุดฟิด~'}[pet.species]),'speech');a.vocal.scale.multiplyScalar(.65);a.vocal.position.set(0,.83,0);a.g.add(a.vocal);window.OC120.sound?.(c.id,pet.species);changed=true;}
   else if(!vocal&&a.vocal){removeBubble(a.g,a.vocal);a.vocal=null;changed=true;}
 
@@ -382,10 +382,10 @@ function syncPets(p,t){
   if(hold&&carrier){const held=carrier.localToWorld(new T.Vector3(0,seat?.60:.77,seat?-.24:-.27));rootTarget.lerp(root.worldToLocal(held),hold);facing=angle+Math.PI/2*hold;}
   const careEvent=!moving&&!carry&&!pat&&pet.mode==='follow'?window.OC120.carePhase?.(c.id):null,careWeight=petEnvelope(careEvent?.phase),carePlay=careEvent?.kind==='play'&&!reducedMotion?careWeight:0,careFeed=careEvent?.kind==='feed'?careWeight:0;
   const scale=1-.32*Math.max(hold,seat?pat:0),bob=petRunning&&!reducedMotion?(1-hold)*Math.abs(Math.sin(t*(roaming?.019:.013)))*(roaming?.065:.045):0;
-  rootTarget.y+=bob+carePlay*.10*Math.abs(Math.sin(t*.018));if(a.g.position.distanceToSquared(rootTarget)>1e-7||Math.abs(a.g.rotation.y-facing)>.0005||Math.abs(a.g.scale.x-scale)>.0005||oldHold!==a.hold)changed=true;
+  rootTarget.y+=bob+(carePlay+(!reducedMotion?friend:0))*.10*Math.abs(Math.sin(t*.018));if(a.g.position.distanceToSquared(rootTarget)>1e-7||Math.abs(a.g.rotation.y-facing)>.0005||Math.abs(a.g.scale.x-scale)>.0005||oldHold!==a.hold)changed=true;
   a.g.position.copy(rootTarget);a.g.rotation.y=facing;a.g.scale.setScalar(scale);
   const stroke=phase==null||reducedMotion?0:Math.sin(phase*Math.PI*8)*pat;
-  const nod=.12*stroke+careFeed*(.34+(reducedMotion?0:.12*Math.sin(t*.025)))-carePlay*.10*Math.abs(Math.sin(t*.02))+(vocal&&!reducedMotion?-.17*Math.abs(Math.sin(t*.017)):0),tail=a.tailRest+(reducedMotion?0:Math.sin(t*.023)*(.35*pat+.4*carePlay+(petRunning?.25:0)));
+  const nod=.12*stroke+careFeed*(.34+(reducedMotion?0:.12*Math.sin(t*.025)))-carePlay*.10*Math.abs(Math.sin(t*.02))+(vocal&&!reducedMotion?-.17*Math.abs(Math.sin(t*.017)):0),tail=a.tailRest+(reducedMotion?0:Math.sin(t*.023)*(.35*pat+.4*carePlay+.35*friend+(petRunning?.25:0)));
   if(a.head.rotation.x!==nod||a.tail.rotation.x!==tail){a.head.rotation.x=nod;a.tail.rotation.x=tail;changed=true;}
   for(let i=0;i<a.legs.length;i++){const rz=(petRunning&&!reducedMotion?Math.sin(t*(roaming?.022:.014)+(i===0||i===3?0:Math.PI))*(roaming?.50:.25)*(1-hold):0)-.40*hold;if(a.legs[i].rotation.x!==rz){a.legs[i].rotation.x=rz;changed=true;}}
   // Keep ordinary typing/emotes/appliances in charge when hands are busy.
@@ -412,7 +412,8 @@ function zoomTo(n){scale=Math.max(.25,Math.min(5,n));api.showZoom(scale);api.set
 
 function mountAvatarPreview(element){const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,1.5));r.setSize(190,230);r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.25;element.append(r.domElement);const sc=new T.Scene(),cam=new T.PerspectiveCamera(36,190/230,.1,20);cam.position.set(0,1.25,3.1);cam.lookAt(0,.79,0);sc.add(new T.HemisphereLight(0xffffff,0x8397b4,2.1));const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(-3,4,3);sc.add(sun);let model=null,angle=Math.PI;return{set(a){if(model)sc.remove(model);model=new T.Group();standingAvatar(model,{id:''},a);model.rotation.y=angle;sc.add(model);r.render(sc,cam);},rotate(d){angle+=d;if(model){model.rotation.y=angle;r.render(sc,cam);}},dispose(){r.dispose();r.forceContextLoss();r.domElement.remove();}};}
 
-window.office3D={mountAvatarPreview,sync,syncBoardAlerts,syncDecor:()=>{sync670Decor();render();},highlight,fit,resetView,zoomTo,updateBubbles,active:()=>!host.hidden,keyboardField:()=>navField,azimuth:()=>azimuth};
+function canGreetPet(own,id){if(!own||own===id||host.hidden||api.isEditing()||!root||petRoot!==root||window.OC50.motion(own)?.moving||window.OC50.motion(id)?.moving)return false;const a=petGroups.get(id),w=walkers.get(own);if(!a||!w||!a.g.parent||window.OC120?.pet(id)?.mode!=='follow')return false;const o=w.g.getWorldPosition(new T.Vector3()),q=a.g.getWorldPosition(new T.Vector3());return Math.abs(o.y-q.y)<1.1&&Math.hypot(o.x-q.x,o.z-q.z)<=1.35;}
+window.office3D={canGreetPet,mountAvatarPreview,sync,syncBoardAlerts,syncDecor:()=>{sync670Decor();render();},highlight,fit,resetView,zoomTo,updateBubbles,active:()=>!host.hidden,keyboardField:()=>navField,azimuth:()=>azimuth};
 const el=id=>document.getElementById(id);el('rpgView').onclick=()=>{resetView();};el('topView').onclick=()=>{elevation=85;azimuth=0;el('elevation').value=85;el('elevationValue').textContent='85°';fit();};el('elevation').oninput=e=>{elevation=+e.target.value;el('elevationValue').textContent=elevation+'°';api.hideHover();cameraUpdate();};el('turnLeft').onclick=()=>{azimuth-=15;cameraUpdate();};el('turnRight').onclick=()=>{azimuth+=15;cameraUpdate();};
 const canvas=renderer.domElement, ray=new T.Raycaster();let drag=null,lastHover=0;
 function pick(e){const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);const hit=ray.intersectObjects([...pickables,...[...walkers.values()].map(w=>w.g)],true)[0];if(!hit)return null;let o=hit.object;while(o&&!o.userData.key)o=o.parent;return o?.userData.key||null;}
