@@ -34,24 +34,24 @@ window.OC63_THEME=(()=>{
  // Place the centerpiece only on the free, non-walkable strip between doors.
  // The renderer wall plane is 0.78 units behind each wall-cell center.
  function festivalSpot(p,field){
-  const doors=Object.entries(p.cells).filter(([,c])=>c.type==='door').map(([k])=>k.split(',').map(Number));const candidates=[];
+  if(!field?.rects||window.OC612_STUDIO?.edgeMode(p))return null;const doors=Object.entries(p.cells).filter(([,c])=>c.type==='door').map(([k])=>k.split(',').map(Number));const candidates=[];
   for(let i=0;i<doors.length;i++)for(let j=i+1;j<doors.length;j++){
    const [ax,ay]=doors[i],[bx,by]=doors[j],horizontal=ay===by,vertical=ax===bx;if(!horizontal&&!vertical)continue;
    const a=horizontal?ax:ay,b=horizontal?bx:by,lo=Math.min(a,b),hi=Math.max(a,b);if(hi-lo<2)continue;
    const cells=[];for(let k=lo+1;k<hi;k++){const x=horizontal?k:ax,y=horizontal?ay:k;if(p.cells[`${x},${y}`]?.type!=='wall'){cells.length=0;break;}cells.push([x,y,k]);}
-   for(const [x,y,k] of cells){const cx=x+(vertical?.035:0),cy=y+(horizontal?.035:0);const r=.35;
+   for(const [x,y,k] of cells){const geom=window.OC612_STUDIO?.wallGeometry(p,x,y);if(!geom||geom.runs.length!==1||geom.vertical!==vertical||window.OC612_STUDIO?.reserved(p,x,y))continue;const cx=x,cy=y;const r=.39;
     // Reserve the blocked wall tile, not the adjacent aisle. The footprint is in front of the wall plane.
-    if(field?.rects?.some(o=>o.x1<cx+r&&o.x2>cx-r&&o.y1<cy+r&&o.y2>cy-r))continue;
+    if(field.rects.some(o=>o.x1<cx+r&&o.x2>cx-r&&o.y1<cy+r&&o.y2>cy-r))continue;
     candidates.push({x:cx,y:cy,key:`${x},${y}`,vertical,score:Math.abs(k-(lo+hi)/2),span:hi-lo});}
   }
   return candidates.sort((a,b)=>b.span-a.span||a.score-b.score||a.key.localeCompare(b.key))[0]||null;
  }
  // Small perimeter lights stay on the floor edge; no geometry in pickables, no changes to plan.
- function decorate(p,H){const {T,root,box,ball,mat,field}=H,q=selected();if(!fx||q.theme==='normal'||q.intensity===0)return null;const g=new T.Group();g.userData.themeDecoration=true;root.add(g);const W=p.cols*1.82,D=p.rows*1.82,colors=q.theme==='christmas'?[0x2a9a60,0xe44d4d,0xffdf86]:q.theme==='newyear'?[0xffd46c,0xa88df1,0x75c6e9]:[0x38bbd0,0xf5b45c,0xe981b2,0x8aca80];const n=Math.max(2,Math.min(18,Math.ceil(12*q.intensity/100)));for(const s of [-1,1]){for(let i=0;i<n;i++){const x=(i+.5)*W/n-W/2,z=s*(D/2-.035);const c=mat(colors[i%colors.length]);if(q.theme==='songkran'){box(g,c,x,.27,z,.38,.19,.07,false);}else{ball(g,c,x,.28,z,.075,.095,.075);}}for(let i=0;i<n;i++){const z=(i+.5)*D/n-D/2,x=s*(W/2-.035),c=mat(colors[(i+1)%colors.length]);if(q.theme==='songkran')box(g,c,x,.27,z,.07,.19,.38,false);else ball(g,c,x,.28,z,.075,.095,.075);}}
+ function decorate(p,H){const {T,root,box,ball,mat,field}=H,q=selected();if(!fx||q.theme==='normal'||q.intensity===0)return null;const g=new T.Group();g.userData.themeDecoration=true;root.add(g);const colors=q.theme==='christmas'?[0x2a9a60,0xe44d4d,0xffdf86]:q.theme==='newyear'?[0xffd46c,0xa88df1,0x75c6e9]:[0x38bbd0,0xf5b45c,0xe981b2,0x8aca80];
  // No fallback to a floating object outside the office if the gap is blocked.
  const spot=festivalSpot(p,field);if(!spot)return g;
  const display=new T.Group();display.userData.festivalSpot=spot.key;display.position.set((spot.x-(p.cols-1)/2)*1.82,0,(spot.y-(p.rows-1)/2)*1.82);display.rotation.y=spot.vertical?Math.PI/2:0;g.add(display);
- const strength=.60+.13*q.intensity/100;
+ const strength=.48+.12*q.intensity/100;
  const scalePoint=(x,y,z)=>[x*strength,y*strength,z*strength];
  const cubeAt=(c,x,y,z,w,h,d)=>box(display,mat(c),...scalePoint(x,y,z),w*strength,h*strength,d*strength,false);
  const ballAt=(c,x,y,z,w,h,d)=>ball(display,mat(c),...scalePoint(x,y,z),w*strength,h*strength,d*strength);
