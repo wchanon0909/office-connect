@@ -1,0 +1,7 @@
+/* OC120 - scoped styles; reuse the existing office dialogs. */
+.oc120-dialog{width:min(92vw,520px);max-height:86vh;overflow:auto}
+.oc120-body{display:grid;gap:12px}
+.oc120-card{border:1px solid rgba(125,151,179,.35);border-radius:12px;padding:14px;display:grid;gap:9px;background:rgba(95,123,160,.08)}
+.oc120-card h3,.oc120-card p{margin:0}.oc120-card small{letter-spacing:.035em;opacity:.8}.oc120-card progress{width:100%;height:12px;accent-color:#76b9da}
+.oc120-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.oc120-actions button,.oc120-refresh{min-height:34px}.oc120-actions input{flex:1;min-width:100px;max-width:100%;padding:8px}.oc120-dialog .cloud-error{overflow-wrap:anywhere;margin:0}
+#progressHub[hidden]{display:none!important}
