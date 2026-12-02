@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.4.0-preview2-ui1 — Park control layout
+- Dedicated responsive bottom strip, separate canvas area; camera choices consolidated and Cheer shown only during races.
+- Hide unrelated office controls while in preview; restore original controls and camera sizing on exit. No database or racing changes.
+
 ## v1.4.0-preview2 — Secret bookshelf & Pet Model V2
 - Expanded local park and collision-aware perimeter walking.
 - Admin-only storybook confirmation at the existing bookshelf nearest the printer; Admin fallback retained.
