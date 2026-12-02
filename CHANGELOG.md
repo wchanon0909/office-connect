@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.1 RC1 — Community Update
+- Retain latest nine photos without time-based deletion; retain existing reaction, compression and Admin controls.
+- Add bounded photo comments, member authorization and cascading cleanup.
+- Move public speech composer to lower-right with six-message history and collapse control; reuse existing member channel.
+- Require arrival at the secret bookshelf before interaction; retain Admin test shortcut.
+- Chromium mock UI, route-selection mock, syntax and static SQL checks completed; live SQL and WebGL pending.
+
 ## v1.4.0 RC1 — Storybook World & Pet Racing
 - Integrated release: rounded procedural pets, smooth deterministic course trajectories, curved tunnels, scenery, compact HUD, pose inspector and renderer metrics.
 - One server-authoritative arena, 2–6 members, queue expiry, scoped shared park presence and secret bookshelf access. Practice is local and free.

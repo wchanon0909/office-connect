@@ -10,7 +10,18 @@ My Office คือออฟฟิศเสมือนสำหรับ GFE & 
 
 [Open My Office](https://wchanon0909.github.io/office-connect/) · [Changelog](CHANGELOG.md) · [Development](docs/DEVELOPMENT.md) · [Deployment](docs/DEPLOYMENT.md) · [Project Knowledge & AI Handover](docs/PROJECT-KNOWLEDGE.md)
 
-![Release candidate](https://img.shields.io/badge/release-v1.4.0--RC1-2563eb) ![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20CSS%20%2F%20JS-475569) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-24292f)
+![Release candidate](https://img.shields.io/badge/release-v1.4.1--RC1-2563eb) ![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20CSS%20%2F%20JS-475569) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-24292f)
+
+## v1.4.1 — Community Update (Candidate)
+
+- Photo Album retains the latest nine photos without a time-based expiry. A new photo replaces the oldest; comments and reactions are removed with the photo. Existing image compression and Admin deletion remain.
+- Expanded photos support up to 50 recent comments (300 characters each); only the author or Admin may delete a comment.
+- World Chat uses the existing public speech composer and private member Realtime channel. Six latest messages are stored; the five-second speech bubble remains. Direct messages and group chats are unchanged.
+- Storybook bookshelf requires walking to an accessible adjacent floor cell before opening the book. The existing Admin test shortcut remains.
+- No permanent polling, extra Realtime channel, or new rendering loop. New history RPCs are on demand; a bounded write records public speech.
+- Requires the Community SQL and v1.4.0 RC1 frontend; install the v1.4.1 SQL and reload all clients. Production SQL and WebGL acceptance remain pending.
+
+อัลบั้มเก็บ 9 รูปล่าสุดไม่หมดอายุ รูปที่ 10 แทนรูปเก่าสุด แสดงความคิดเห็นในภาพขยายได้ แชทโลกอยู่ขวาล่างและเก็บ 6 ข้อความล่าสุด ตู้หนังสือต้องเดินไปถึงก่อนเปิดหนังสือ โดยไม่เปลี่ยนสิทธิ์เปิดโลกนิทานหรือระบบแข่งขันเดิม
 
 ## v1.4.0 — Storybook World & Pet Racing (RC1)
 

@@ -40,7 +40,7 @@ function boards(p=window.officeAPI?.getMap()){if(p!==lastPlan){lastPlan=p;lastBo
 function fallback(){const desired=!window.officeAPI?.isEditing()&&!window.officeCloudBridge?.isAdminMode()&&!window.office3D?.active()?boards():{};for(const [kind,n] of fallbackNodes){const b=desired[kind];if(!b||!n.isConnected||n.dataset.mark!==b.key+':'+b.cell){n.remove();fallbackNodes.delete(kind);}}for(const [kind,b] of Object.entries(desired)){if(fallbackNodes.has(kind)){fallbackNodes.get(kind).classList.toggle('oc101-unread',kind==='notes'&&!!window.OC101?.unread(kind));continue;}const cell=$('c'+b.cell);if(!cell)continue;const n=button(kind==='notes'?'POST-IT':'FOOD WHEEL',e=>{e?.stopPropagation();void open(kind);},'oc673-album-2d oc674-sign-'+kind);n.dataset.mark=b.key+':'+b.cell;n.classList.toggle('oc101-unread',kind==='notes'&&!!window.OC101?.unread(kind));const [x,y]=digits(b.key.slice(2)),[a,c]=digits(b.cell);n.dataset.side=b.key.startsWith('H:')?(c===y?'N':'S'):(a===x?'W':'E');n.title=kind==='notes'?'กระดานข้อความนิรนาม':'วงล้อสุ่มอาหาร';for(const evt of ['pointerdown','pointerup','click'])n.addEventListener(evt,e=>e.stopPropagation());cell.append(n);fallbackNodes.set(kind,n);}}
 // One pending board journey for all four board types. No network polling.
 let journey=null,arrivalTimer=0;
-const boardLabels={personality:'โปสเตอร์ Personality',album:'Photo Album',notes:'กระดาน Post-it',wheel:'วงล้อสุ่มอาหาร'};
+const boardLabels={personality:'โปสเตอร์ Personality',album:'Photo Album',notes:'กระดาน Post-it',wheel:'วงล้อสุ่มอาหาร',storybook:'ตู้หนังสือ'};
 const inOffice=()=>!window.officeAPI?.isEditing()&&!window.officeCloudBridge?.isAdminMode();
 const notify=t=>window.OC41?.notify(t);
 const boardSignature=b=>b?`${b.key}|${b.cell}|${b.x}|${b.z}|${b.angle}`:'';
