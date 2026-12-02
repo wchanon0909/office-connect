@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4.0-preview1 — Admin Pet Park sandbox
+- Lazy-loaded adjacent island, six lanes with hurdles, tunnel, bridge and weave poles; local demo and overview using existing renderer.
+- Admin session guard and teardown on access loss. No SQL, shared teleport, official racing or rewards. Existing pet models retained.
+- Pure race sampling and mocked lifecycle tests passed; live WebGL and production integration pending.
+
+
 ## v1.3.5 — Admin Coin Management (candidate)
 
 - Add, subtract and set coins for all eligible employees, online members or selected accounts. Floor at zero, preview and reason required.
