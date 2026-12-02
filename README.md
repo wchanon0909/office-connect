@@ -10,7 +10,7 @@ My Office คือออฟฟิศเสมือนสำหรับ GFE & 
 
 [Open My Office](https://wchanon0909.github.io/office-connect/) · [Changelog](CHANGELOG.md) · [Development](docs/DEVELOPMENT.md) · [Deployment](docs/DEPLOYMENT.md) · [Project Knowledge & AI Handover](docs/PROJECT-KNOWLEDGE.md)
 
-![Target release](https://img.shields.io/badge/release-v1.3.4-2563eb) ![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20CSS%20%2F%20JS-475569) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-24292f)
+![Target release](https://img.shields.io/badge/release-v1.3.5-2563eb) ![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20CSS%20%2F%20JS-475569) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-24292f)
 
 ## Features / ฟังก์ชันหลัก
 
@@ -27,6 +27,7 @@ My Office คือออฟฟิศเสมือนสำหรับ GFE & 
 | Pets | สัตว์ 11 ชนิด รับเลี้ยง สะสม ดูแล แต่งตัว เดินตาม วิ่งเล่น อุ้ม ลูบหัว และเล่นกับสัตว์ของเพื่อน |
 | Events | ธีมตามเทศกาล เอฟเฟกต์ วงล้ออาหาร และการตรวจตำแหน่งของตกแต่ง |
 | Administration | จัดผัง พนักงาน รูปภาพ Post-it กิจกรรม โหวต และสิทธิ์ร้านค้า ผ่านเมนูแยกหมวด |
+| Admin coin management | เพิ่ม หัก หรือกำหนดยอดเหรียญแบบรายบุคคลและกลุ่ม พร้อมตรวจยอดและประวัติ |
 | Accessibility & layout | มุมกล้องเริ่มต้นร่วมกัน เมนูแบบ Grid/Tab รองรับจอหลายขนาด และฉาก 2D สำรอง |
 
 Pet catalog: Corgi, Shiba, Beagle, Husky, Poodle, orange/black/white/gray/calico cats and rabbit. Each species has its own original SVG portrait. One active pet per user.
@@ -108,12 +109,13 @@ No package installation or build step is required. From the repository root, run
 | v1.3.2 | Compact pet and admin panels |
 | v1.3.3 | 11 pet species, theme placement checks, album administration and monthly voting |
 | v1.3.4 | Pet portraits, model silhouette polish, compact cards, admin categories and theme placement report |
+| v1.3.5 | Admin coin management, preview, idempotent adjustment and audit history |
 
 This table records the supplied development packages, not independently confirmed production deployment. Versions with database migrations require their corresponding SQL and verification. The R1 performance patch is optional and its production installation status is not confirmed here.
 
 ตารางนี้บันทึกชุดพัฒนาที่จัดทำแล้ว ไม่ใช่การยืนยันว่า Production ติดตั้งทุกเวอร์ชันครบ ให้ตรวจสถานะจริงก่อนอัปเดต
 
-### Latest update: v1.3.4 — Visual Polish & Optimization
+### Previous update: v1.3.4 — Visual Polish & Optimization
 
 - Eleven distinct local SVG portraits (23,218 bytes in total); browser caching and no external image service.
 - Pet cards show only the selected category/page. Six-card layout tested without content scrolling at 739 × 822 and 390 × 844.
@@ -132,6 +134,14 @@ The v1.3.4 package passed JavaScript syntax checks, 66 local HTML resource refer
 
 การทดสอบ UI ใช้ข้อมูลจำลอง ส่วน FPS, CPU, ภาระฐานข้อมูล และภาพเคลื่อนไหว WebGL บนระบบจริงยังไม่ได้วัด จึงไม่ควรสรุปว่าประสิทธิภาพดีขึ้นเป็นตัวเลขจนกว่าจะทดสอบจริง
 
+### Latest update: v1.3.5 — Admin Coin Management (candidate)
+
+Admin → พนักงาน → จัดการเหรียญ. Add, deduct or set balances for enabled members assigned to desks: all, online, or selected accounts. Preview before/after balances, require a reason and explicit confirmation. The new SQL RPC uses the original wallet and ledger in one transaction with deterministic wallet row locks, idempotent request IDs and private batch audit records. Deductions stop at zero. History shows the latest 20 batches, with per-account details. No background polling or new realtime subscription; other users refresh balances through the existing quest refresh cycle.
+
+Admin สามารถเพิ่ม หัก หรือกำหนดยอด (รวมถึงศูนย์) รายบุคคลหรือแบบกลุ่ม ต้องระบุเหตุผล ตรวจยอดก่อน–หลัง และยืนยัน รายการซ้ำใช้รหัสเดิม ไม่ปรับยอดซ้ำ หากยอดหรือกลุ่มเปลี่ยนระหว่างตรวจและยืนยันให้ตรวจใหม่ จำกัด 500 บัญชีต่อรายการ ยอดสูงสุด 2,147,483,647 เหรียญต่อบัญชี จำนวนที่กรอกสูงสุด 1,000,000,000 เหรียญ ปุ่มแจกออนไลน์เดิมถูกซ่อนใน UI ใหม่ แต่ RPC เดิมไม่ถูกแก้ไข การแจ้งเตือนแจกเหรียญแบบเดิมไม่ได้รวมอยู่ในฟังก์ชันใหม่นี้
+
+**Deployment:** after v1.3.4, run SQL 01-check-only, 02-install, 03-verify, then upload `site/` to the repository root. Test with one account and a small amount before any group adjustment. PostgreSQL/Supabase runtime not tested locally; Chromium UI tests use mock RPC responses. Disabling the feature does not reverse applied balances. No fresh database installer is included.
+
 ## Development roadmap / แผนพัฒนาต่อ
 
 | Version | Planned work |
@@ -140,7 +150,7 @@ The v1.3.4 package passed JavaScript syntax checks, 66 local HTML resource refer
 | v1.4.1 | Admin tools — ปรับเครื่องมือจัดการและกิจกรรมเพิ่มเติม |
 | v1.5.0 | Pet Community — พื้นที่สัตว์เลี้ยงส่วนกลาง |
 
-Planned features are not included in v1.3.4. Priority: visual quality, ease of use, compatibility and measured performance.
+Planned features are not included in v1.3.5. Priority: visual quality, ease of use, compatibility and measured performance.
 
 See [CHANGELOG.md](CHANGELOG.md), [archived release notes](docs/RELEASE-HISTORY.md), and [Project Knowledge & AI Handover](docs/PROJECT-KNOWLEDGE.md) for earlier project history and architecture. These existing documents may predate the latest patches. Do not rerun historical SQL merely to update documentation.
 

@@ -1,12 +1,42 @@
 # Changelog
 
-## v1.1.0 — Community Update (candidate; validate before release)
+## v1.3.5 — Admin Coin Management (candidate)
 
-- Default camera fixed at 45° azimuth / 30° elevation; one-time migration of existing camera preferences. Manual camera settings remain available.
-- Photo Album: latest nine images in a 3×3 gallery, 24-hour lifetime retained, five reactions (one per account/photo), hover/focus/touch counts, cached on-demand image reads. Existing 10th photo is hidden until the next upload prunes overflow.
-- Shared Personality types appear next to names and in Character Cards, respecting opt-in visibility.
-- Account-specific golden frames for new Photo Album and Post-it entries; persisted seen revisions, arrival-gated reads, existing private Realtime channel and snapshot fallback. No new background API polling.
-- Requires community migration; SQL changes are separate from Performance R1 and do not alter movement RPCs. Production validation pending.
+- Add, subtract and set coins for all eligible employees, online members or selected accounts. Floor at zero, preview and reason required.
+- New private batch audit and authenticated admin-checked RPC; original wallet/ledger reused, no changes to prior RPCs. Retry uses the same request ID; stale preview aborts.
+- Compact adjustment, recipient selection, review and history views. No additional background polling. Local Chromium mock integration passed; Supabase runtime pending.
+
+## v1.3.4 — Visual Polish & Optimization
+- Local portraits for 11 species, pet card and silhouette polish, admin categories and theme placement report.
+
+## v1.3.3 — Pets, Events & Admin
+- Eleven pet varieties, theme placement checks, photo album administration, monthly employee voting.
+
+## v1.3.2 — Compact Panels
+- Compact pet care, dress and collection panels; categorized admin navigation.
+
+## v1.3.1 — Accessories
+- Pet accessories and friend-pet interaction; Thai praise labels.
+
+## v1.3.0 — Advanced Pets
+- Pet collection, care, shop and recorded animal audio support.
+
+## v1.2.2 — Recognition
+- Praise and monthly community awards, with SQL ambiguity hotfix.
+
+## v1.2.1 — Pet Free Roam
+- Free roam, pet control dock and animation fixes.
+
+## v1.2.0 — Progression & Starter Pets
+- Quest-based XP, starter companions and pet interaction.
+
+## v1.1.0 — Community
+- Shared camera default, nine-photo album, reactions, personality badges and unread board notifications.
+
+## v1.0.1 — Performance R1 (optional)
+- Candidate reduction of duplicate global signal updates in movement wrappers.
+
+Entries above reconstruct supplied patch history; they do not establish production deployment. Earlier changelog follows.
 
 ## v1.0 — Repository organization
 
