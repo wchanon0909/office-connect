@@ -10,7 +10,17 @@ My Office คือออฟฟิศเสมือนสำหรับ GFE & 
 
 [Open My Office](https://wchanon0909.github.io/office-connect/) · [Changelog](CHANGELOG.md) · [Development](docs/DEVELOPMENT.md) · [Deployment](docs/DEPLOYMENT.md) · [Project Knowledge & AI Handover](docs/PROJECT-KNOWLEDGE.md)
 
-![Release candidate](https://img.shields.io/badge/release-v1.4.1--RC1-2563eb) ![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20CSS%20%2F%20JS-475569) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-24292f)
+![Release candidate](https://img.shields.io/badge/release-v1.4.2--RC1-2563eb) ![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20CSS%20%2F%20JS-475569) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-24292f)
+
+## v1.4.2 — Storybook Racing Rooms (Candidate)
+
+- World access opens for enabled members with assigned desks; the bookshelf still requires walking to it. Admin may close the world and separately control rewards.
+- Walk to the robot NPC beside the spectator path to create or join the single arena room. Only the host can start (2–6 eligible players, no requirement to fill every lane). Host can invite other active park visitors; invitations expire after 60 seconds. Leaving the park releases the queue; a disconnected visitor expires after 30 seconds. The host leaving dissolves the waiting room. No host transfer.
+- Official participants automatically switch to the race camera; they can select walking or click a walkable point to continue moving. The same six-message world chat is reused in both maps.
+- Server-selected pace variation ±8%; 60% chance per entrant of a 1.2–5.8 second delay, represented as a pause or slowdown. The shared deterministic event timeline preserves synchronized ranks and finish times. No additional race RPC, Realtime channel, permanent polling or renderer.
+- Install on v1.4.1 and v1.4.0 database schema; new private room/invite tables and two entry timing fields. Run check/install/verify and optional rollback smoke test. Requires live SQL and two-account WebGL acceptance.
+
+เปิดโลกนิทานให้สมาชิกที่มีโต๊ะแล้ว คุยกับหุ่นยนต์เพื่อสร้างหรือเข้าร่วมห้องเดียว เจ้าของห้องชวนเพื่อนในสวนและเริ่มเมื่อมี 2–6 คนได้เอง ระหว่างแข่งเดินและใช้แชทโลกร่วมกับออฟฟิศได้ สุ่มความเร็วและเหตุการณ์หยุดหรือชะลอโดย Server; ผลตรงกันทุกเครื่อง ค่าเริ่มต้นของรางวัลที่ยังปิดอยู่จะไม่ถูกเปิดโดยการอัปเดตนี้
 
 ## v1.4.1 — Community Update (Candidate)
 
@@ -169,11 +179,11 @@ Admin สามารถเพิ่ม หัก หรือกำหนดย
 
 | Version | Planned work |
 |---|---|
-| v1.4.0 RC1 | Integrated; pending live validation and controlled opening |
-| v1.4.1 | Admin tools — ปรับเครื่องมือจัดการและกิจกรรมเพิ่มเติม |
+| v1.4.2 RC1 | Storybook Racing Rooms; pending production acceptance |
+| v1.4.1 | Community Update (previous release) |
 | v1.5.0 | Pet Community — พื้นที่สัตว์เลี้ยงส่วนกลาง |
 
-v1.4.1 and v1.5.0 are planned, not included in RC1. Priority: visual quality, ease of use, compatibility and measured performance.
+v1.5.0 remains planned. The v1.4.1 Community Update is a prerequisite for this incremental patch. Priority: visual quality, ease of use, compatibility and measured performance.
 
 See [CHANGELOG.md](CHANGELOG.md), [archived release notes](docs/RELEASE-HISTORY.md), and [Project Knowledge & AI Handover](docs/PROJECT-KNOWLEDGE.md) for earlier project history and architecture. These existing documents may predate the latest patches. Do not rerun historical SQL merely to update documentation.
 

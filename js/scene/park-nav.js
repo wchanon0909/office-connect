@@ -1,7 +1,7 @@
 // Local park pathfinding. Coordinates are in island-local world units, not DB cells.
 export const WALK_BOUNDS=Object.freeze({minX:-31,maxX:31,minZ:-15,maxZ:15});
 // Inflated by avatar radius. The fence and course stay reserved even when no race is active.
-const boxes=[[-27.2,27.2,-7.15,7.15],...[-18,-6,6,18].map(x=>[x-1.5,x+1.5,8.75,10.05]),[-28.05,-25.55,8.85,9.8]];
+const boxes=[[-27.2,27.2,-7.15,7.15],...[-18,-6,6,18].map(x=>[x-1.5,x+1.5,8.75,10.05]),[-28.05,-25.55,8.85,9.8],[-22.8,-21.2,8.55,10.25]];
 const trees=[...[-29,29].flatMap(x=>[-9.5,9.5].map(z=>[x,z])),...[-20,-10,0,10,20].map(x=>[x,-9.5]),...[-25,-12,12,25].map(x=>[x,-13.5]),[-29,13.5],[29,13.5]];
 export function walkable(x,z){return Number.isFinite(x)&&Number.isFinite(z)&&x>=-31&&x<=31&&z>=-15&&z<=15&&!boxes.some(([a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d)&&!trees.some(([a,b])=>(x-a)**2+(z-b)**2<1.05**2);}
 export function clearSegment(a,b){const steps=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.16));for(let i=0;i<=steps;i++){const t=i/steps;if(!walkable(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false;}return true;}

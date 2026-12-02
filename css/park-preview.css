@@ -1,8 +1,8 @@
 /* Park-only layout: canvas and controls occupy separate grid rows. */
 body.oc140-preview #viewport{display:grid!important;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden!important}
 body.oc140-preview #viewport>#threeView{position:relative;inset:auto;grid-row:1;min-height:0;min-width:0;overflow:hidden}
-body.oc140-preview #viewport>:not(#threeView):not(#oc140Preview){display:none!important}
-body.oc140-preview :is(#oc670Dock,#chatPanel,#worldHub,#ideaHub,#actionToast,#pokeAlert,#socialPairAlert,#oc673Menu,#adminLink,#backOffice,#themeHub,.admin-sidebar){display:none!important}
+body.oc140-preview #viewport>:not(#threeView):not(#oc140Preview):not(#oc670Dock){display:none!important}
+body.oc140-preview :is(#chatPanel,#worldHub,#ideaHub,#actionToast,#pokeAlert,#socialPairAlert,#oc673Menu,#adminLink,#backOffice,#themeHub,.admin-sidebar){display:none!important}
 body.oc140-preview main{display:flex!important;flex-direction:column;min-width:0}
 body.oc140-preview .workspace{width:100%;flex:1;min-width:0}
 body.oc140-preview #threeView canvas{cursor:crosshair!important}
@@ -30,3 +30,12 @@ body.oc140-preview #threeView canvas{cursor:crosshair!important}
 .oc140-race-dialog .oc140-settings input[type=checkbox]{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;margin:0!important;padding:0!important;flex:0 0 18px}
 .oc140-race-dialog .oc140-settings .oc140-statgrid label{display:grid!important;gap:4px;margin:0!important;padding:0!important}
 .oc140-race-dialog .oc140-settings input[type=number]{margin:0!important}
+
+/* Shared world chat: same DOM, same speech channel, no extra polling. */
+body.oc140-preview #viewport #oc670Dock:not([hidden]){display:grid!important;position:absolute;right:12px;left:auto;bottom:8px;top:auto;grid-row:auto;grid-column:auto;align-self:auto;justify-self:auto;margin:0;z-index:40;width:min(330px,calc(100% - 24px));transform:none;background:#17283dbb}
+body.oc140-preview #viewport #oc670Dock[hidden]{display:none!important}
+body.oc140-preview #viewport #oc670Dock :is(#oc670Status,#oc670StatusBtn,#oc670Emoji,#oc670EmojiBtn,.oc670-quick-actions){display:none!important}
+.oc142-invite{max-width:1000px;width:100%;margin:auto;display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid #c8ac6b;background:#3a463e;border-radius:8px;font-size:12px;box-sizing:border-box}.oc142-invite span{flex:1;min-width:0;overflow-wrap:anywhere}.oc142-invite button{min-height:30px!important}.oc142-friend{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 9px;border:1px solid #64828a55;border-radius:8px;margin:4px 0}.oc142-friend span{overflow-wrap:anywhere;min-width:0}
+@media(max-width:600px){body.oc140-preview #viewport #oc670Dock:not([hidden]){width:min(270px,calc(100% - 16px));right:8px;bottom:5px}body.oc140-preview .oc141-world-log{height:calc(6 * 15px)}body.oc140-preview .oc141-world-line{line-height:15px;font-size:10px}}
+
+.oc142-invite-status{font-size:10px;max-width:130px;overflow-wrap:anywhere;color:#ffe7a9}.oc142-invite-status:empty{display:none}@media(max-width:600px){.oc142-invite{flex-wrap:wrap}.oc142-invite-status{max-width:none;flex-basis:100%;order:4}}

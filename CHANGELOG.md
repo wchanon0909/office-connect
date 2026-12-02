@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.2 RC1 — Storybook Racing Rooms
+- Open Storybook access for members via walk-to-bookshelf; preserve the independent reward switch.
+- Add a clickable robot NPC, one waiting room, host-only start, park-only invites and explicit acceptance.
+- Keep movement and shared world chat available during competition.
+- Add synchronized server-generated pace variance and pause/slow events; preserve wallet settlement and care debits.
+- Test deterministic paths, upset simulation and five Chromium mock layouts; SQL and live WebGL not executed.
+
 ## v1.4.1 RC1 — Community Update
 - Retain latest nine photos without time-based deletion; retain existing reaction, compression and Admin controls.
 - Add bounded photo comments, member authorization and cascading cleanup.

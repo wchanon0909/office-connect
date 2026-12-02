@@ -6,15 +6,15 @@ const breedShifts={corgi:[0,.01,.008,.016,.013,.013,.006,.006,.002,0,0],shiba:[0
 function smoothCourse(points){const m=points.slice(1).map(([t,d],i)=>(d-points[i][1])/(t-points[i][0]));const slopes=[m[0]*.55,...m.slice(1).map((v,i)=>2*v*m[i]/(v+m[i])),m.at(-1)];return {points,slopes};}
 const defaultCourse=smoothCourse(knots);
 const courses=Object.fromEntries(Object.entries(breedShifts).map(([kind,shift])=>[kind,smoothCourse(knots.map(([t,d],i)=>[t+shift[i],d]))]));
-export function sampleRace(seconds,duration,lane,kind){const {points:path,slopes}=courses[kind?.startsWith('cat')?'cat':kind]||defaultCourse;
- const t=Math.max(0,Math.min(1,seconds/Math.max(.01,duration)));let k=1;while(k<path.length-1&&t>path[k][0])k++;const [a,x]=path[k-1],[b,y]=path[k];const u=(t-a)/(b-a),u2=u*u,u3=u2*u;const d=Math.max(x,Math.min(y,(2*u3-3*u2+1)*x+(u3-2*u2+u)*(b-a)*slopes[k-1]+(-2*u3+3*u2)*y+(u3-u2)*(b-a)*slopes[k])),z0=(lane-2.5)*COURSE.spacing;
+export function sampleRace(seconds,duration,lane,kind,event){const {points:path,slopes}=courses[kind?.startsWith('cat')?'cat':kind]||defaultCourse;
+ const pause=Math.max(0,Number(event?.pause_ms)||0)/1000, at=Math.max(0,Number(event?.pause_at_ms)||0)/1000; const span=pause>0&&Number(event?.pause_ms)%2===0?1.5:0; const eventActive=pause>0&&seconds>=at&&seconds<at+pause+span; const holding=eventActive&&span===0; const slowing=eventActive&&span>0; const moving=eventActive?at+(seconds-at)*span/(span+pause):seconds-Math.min(pause,Math.max(0,seconds-at-span)); const t=Math.max(0,Math.min(1,moving/Math.max(.01,duration-pause)));let k=1;while(k<path.length-1&&t>path[k][0])k++;const [a,x]=path[k-1],[b,y]=path[k];const u=(t-a)/(b-a),u2=u*u,u3=u2*u;const d=Math.max(x,Math.min(y,(2*u3-3*u2+1)*x+(u3-2*u2+u)*(b-a)*slopes[k-1]+(-2*u3+3*u2)*y+(u3-u2)*(b-a)*slopes[k])),z0=(lane-2.5)*COURSE.spacing;
  const h=d-COURSE.hurdle,bridge=Math.abs(d-COURSE.bridge);const jump=Math.abs(h)<1.65?.87*Math.cos(h/1.65*Math.PI/2)**2:0;
  const slope=bridge<=.65?.33:bridge<1.72?.33*(1-(bridge-.65)/1.07):0;
  const w=d-COURSE.weave,sw=Math.abs(w)<3.7?Math.min(1,(3.7-Math.abs(w))/.65):0;
  const lateral=.43*Math.sin((d-35)*Math.PI/1.5)*sw;
- return {x:COURSE.start+d,z:z0+lateral,y:jump+slope,finished:t>=1,d,pose:Math.abs(h)<1.65?'jump':Math.abs(d-18)<1.1?'tunnel':bridge<1.72?'bridge':Math.abs(w)<3.7?'weave':'run',pitch:Math.abs(h)<1.65?-.26*Math.sin(h/1.65*Math.PI):bridge>.65&&bridge<1.72?(d<29?.26:-.26):0};
+ return {x:COURSE.start+d,z:z0+lateral,y:jump+slope,finished:seconds>=duration,holding,slowing,moving,d,pose:Math.abs(h)<1.65?'jump':Math.abs(d-18)<1.1?'tunnel':bridge<1.72?'bridge':Math.abs(w)<3.7?'weave':'run',pitch:Math.abs(h)<1.65?-.26*Math.sin(h/1.65*Math.PI):bridge>.65&&bridge<1.72?(d<29?.26:-.26):0};
 }
-export function motionPose(a,kind,p,sec,i){const rabbit=kind==='rabbit',cat=kind.startsWith('cat'),phase=sec*(rabbit?8:cat?11:kind==='corgi'?14:10)+i,stop=p.finished;const jump=p.pose==='jump',crawl=p.pose==='tunnel';
+export function motionPose(a,kind,p,sec,i){const rabbit=kind==='rabbit',cat=kind.startsWith('cat'),phase=(p.moving??sec)*(rabbit?8:cat?11:kind==='corgi'?14:10)+i,stop=p.finished||p.holding;const jump=p.pose==='jump',crawl=p.pose==='tunnel';
  a.body.position.y=stop?0:jump?.015:crawl?-.04:Math.abs(Math.sin(phase))*(rabbit?.11:cat?.045:.06);
  a.body.rotation.x=stop?0:p.pitch||0;
  a.body.scale.set(1,crawl?.84:1,stop?1:1+(cat?.055:.025)*Math.sin(phase));
