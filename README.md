@@ -10,13 +10,13 @@ My Office คือออฟฟิศเสมือนสำหรับ GFE & 
 
 [Open My Office](https://wchanon0909.github.io/office-connect/) · [Changelog](CHANGELOG.md) · [Development](docs/DEVELOPMENT.md) · [Deployment](docs/DEPLOYMENT.md) · [Project Knowledge & AI Handover](docs/PROJECT-KNOWLEDGE.md)
 
-![Target release](https://img.shields.io/badge/release-v1.3.5-2563eb) ![Admin preview](https://img.shields.io/badge/admin_preview-v1.4.0--P1-8874c7) ![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20CSS%20%2F%20JS-475569) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-24292f)
+![Target release](https://img.shields.io/badge/release-v1.3.5-2563eb) ![Admin preview](https://img.shields.io/badge/admin_preview-v1.4.0--P2-8874c7) ![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20CSS%20%2F%20JS-475569) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-24292f)
 
 ## Admin development preview / พื้นที่ทดสอบผู้ดูแล
 
-v1.4.0 Preview 1 adds a local, admin-only Pet Park alongside the office, with a six-lane obstacle course and a non-persistent race demo. Open ADMIN → กิจกรรม → ทดสอบสวนสัตว์เลี้ยง (Admin). This does not change shared location, coins, pets or database. The public portal and official race are not enabled.
+v1.4.0 Preview 2 keeps the park admin-only and local: walk around the full perimeter, inspect all 11 rounded procedural pets, and enter via the bookshelf nearest the printer (or the Admin menu). No shared teleport, rewards or database changes. The ordinary office retains its existing pet models during visual testing.
 
-พื้นที่สวนแยกจากออฟฟิศ ไม่มีทางเดินเชื่อม เปิดเฉพาะผู้ดูแลเพื่อทดสอบภาพและการวิ่ง ตัวละครเป็นสำเนาท้องถิ่น ไม่ใช่การย้ายตำแหน่งจริง ไม่บันทึกการแข่งขันหรือรางวัล และยังไม่ได้เปิดให้สมาชิกทั่วไปใช้
+สวนทดสอบสำหรับผู้ดูแล: คลิกชั้นหนังสือใกล้เครื่องพิมพ์ → เปิดหนังสือนิทาน → ตกลง หรือเข้า ADMIN → กิจกรรม → ทดสอบสวนสัตว์เลี้ยง เดินรอบสนามได้ เลือกดูโมเดลสัตว์ 11 ชนิด โดยยังไม่เปิดให้พนักงานทั่วไป และไม่เปลี่ยนโมเดลสัตว์ในออฟฟิศจนกว่าจะผ่านการตรวจงานภาพ
 
 ## Features / ฟังก์ชันหลัก
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.0-preview2 — Secret bookshelf & Pet Model V2
+- Expanded local park and collision-aware perimeter walking.
+- Admin-only storybook confirmation at the existing bookshelf nearest the printer; Admin fallback retained.
+- Eleven rounded procedural pet variants, selectable close-up inspection, shared prototype geometry and articulated legs, head and tail.
+- Existing office pet renderer unchanged; no SQL, new polling, rewards or multiplayer teleport.
+- Mock and mathematical tests passed; live WebGL visual quality and FPS remain unverified.
+
 ## v1.4.0-preview1 — Admin Pet Park sandbox
 - Lazy-loaded adjacent island, six lanes with hurdles, tunnel, bridge and weave poles; local demo and overview using existing renderer.
 - Admin session guard and teardown on access loss. No SQL, shared teleport, official racing or rewards. Existing pet models retained.
