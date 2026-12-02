@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.0 RC1 — Storybook World & Pet Racing
+- Integrated release: rounded procedural pets, smooth deterministic course trajectories, curved tunnels, scenery, compact HUD, pose inspector and renderer metrics.
+- One server-authoritative arena, 2–6 members, queue expiry, scoped shared park presence and secret bookshelf access. Practice is local and free.
+- Care, fatigue, energy debit, Bangkok daily quota, private race records, wallet/ledger settlement and Admin switches. Both world and rewards default off.
+- Existing office models/map unchanged; world location is not a replacement for office presence. Payout waits for a post-finish authorized request.
+- Syntax, 330,330 path samples, 10,000 care cases, 144 paths and five Chromium mock UI viewports tested; production WebGL and SQL runtime pending.
+
 ## v1.4.0-preview2-ui1 — Park control layout
 - Dedicated responsive bottom strip, separate canvas area; camera choices consolidated and Cheer shown only during races.
 - Hide unrelated office controls while in preview; restore original controls and camera sizing on exit. No database or racing changes.

@@ -10,15 +10,17 @@ My Office คือออฟฟิศเสมือนสำหรับ GFE & 
 
 [Open My Office](https://wchanon0909.github.io/office-connect/) · [Changelog](CHANGELOG.md) · [Development](docs/DEVELOPMENT.md) · [Deployment](docs/DEPLOYMENT.md) · [Project Knowledge & AI Handover](docs/PROJECT-KNOWLEDGE.md)
 
-![Target release](https://img.shields.io/badge/release-v1.3.5-2563eb) ![Admin preview](https://img.shields.io/badge/admin_preview-v1.4.0--P2--UI1-8874c7) ![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20CSS%20%2F%20JS-475569) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-24292f)
+![Release candidate](https://img.shields.io/badge/release-v1.4.0--RC1-2563eb) ![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20CSS%20%2F%20JS-475569) ![Hosting](https://img.shields.io/badge/hosting-GitHub%20Pages-24292f)
 
-## Admin development preview / พื้นที่ทดสอบผู้ดูแล
+## v1.4.0 — Storybook World & Pet Racing (RC1)
 
-v1.4.0 Preview 2 keeps the park admin-only and local: walk around the full perimeter, inspect all 11 rounded procedural pets, and enter via the bookshelf nearest the printer (or the Admin menu). No shared teleport, rewards or database changes. The ordinary office retains its existing pet models during visual testing.
+A separate adjacent island accessed through the bookshelf near the printer or ADMIN → กิจกรรม → โลกนิทาน · จัดการแข่งขัน. One shared arena, 2–6 real competitors, automatic racing and local cheering, plus no-cost practice against simulated animals. Rounded 11-species models, smoother acceleration, curved tunnels, decorative garden borders, camera tracking and compact live HUD. Park visitors see other visitors' positions via the scoped arena state request. Office map and existing office models are intentionally unchanged; an avatar may still appear in the office while its owner is in the park.
 
-สวนทดสอบสำหรับผู้ดูแล: คลิกชั้นหนังสือใกล้เครื่องพิมพ์ → เปิดหนังสือนิทาน → ตกลง หรือเข้า ADMIN → กิจกรรม → ทดสอบสวนสัตว์เลี้ยง เดินรอบสนามได้ เลือกดูโมเดลสัตว์ 11 ชนิด โดยยังไม่เปิดให้พนักงานทั่วไป และไม่เปลี่ยนโมเดลสัตว์ในออฟฟิศจนกว่าจะผ่านการตรวจงานภาพ
+โลกนิทานผ่านตู้หนังสือข้างเครื่องพิมพ์หรือเมนู Admin มีสนามเดียว 2–6 คน วิ่งอัตโนมัติ กระโดด ลอดอุโมงค์ ข้ามสะพาน และสลาลอม ฝึกซ้อมฟรีโดยไม่ใช้พลังงานจริง แข่งจริงใช้สัตว์ที่เลือกใช้งาน คำนวณความเร็วจาก Energy, ความอิ่มสำหรับแข่ง, Happiness, Bond และ Fatigue ฝั่งฐานข้อมูล เมื่อเริ่มรอบจริงหัก Energy 20 เพิ่ม Fatigue 15; ฟื้น Fatigue 1 ต่อ 4 นาทีแม้ปิดเว็บ ความอิ่มสำหรับแข่งลด 10 ต่อรอบนับตั้งแต่มื้ออาหารล่าสุดภายใน 24 ชั่วโมง ไม่แก้ Cooldown เดิม
 
-Preview 2 UI Fix: a dedicated bottom control strip reserves space outside the canvas, combines camera choices, hides unrelated office controls only in the park, and shows Cheer only during a race. / แยกแถบควบคุมไว้ด้านล่าง ไม่บังสนาม รวมมุมกล้องเป็นเมนูเดียว และซ่อนปุ่มออฟฟิศเฉพาะในสวน
+Admin controls world access and coin rewards separately (both off on install), award values, daily quota and queue reset. Database determines duration, ranks and rewards. Awards settle exactly once on the next authorized arena request after the finish; there is no scheduled worker. If nobody is connected, settlement waits for the next visit. No betting. Trophy counts are derived from podium history, not inventory items.
+
+**Install:** run the package's `01-check-only.sql`, `02-install.sql`, `03-verify.sql`; optional transactional `05-smoke-rollback.sql` when park is empty. Apply the contents of `site/` to the existing repository root after Preview 2 UI Fix 1 and v1.3.5. Verify WebGL and two-account race flow before enabling rewards. This RC contains implementation, not verified production deployment. The local UI uses mock Three.js/RPC; actual WebGL visuals and PostgreSQL execution remain pending.
 
 ## Features / ฟังก์ชันหลัก
 
@@ -35,6 +37,7 @@ Preview 2 UI Fix: a dedicated bottom control strip reserves space outside the ca
 | Pets | สัตว์ 11 ชนิด รับเลี้ยง สะสม ดูแล แต่งตัว เดินตาม วิ่งเล่น อุ้ม ลูบหัว และเล่นกับสัตว์ของเพื่อน |
 | Events | ธีมตามเทศกาล เอฟเฟกต์ วงล้ออาหาร และการตรวจตำแหน่งของตกแต่ง |
 | Administration | จัดผัง พนักงาน รูปภาพ Post-it กิจกรรม โหวต และสิทธิ์ร้านค้า ผ่านเมนูแยกหมวด |
+| Storybook World / Pet Racing | สวนแมพแยก แข่งสนามเดียว 2–6 คน คิว พลังงาน ความเหนื่อย สถิติ และรางวัลที่ Admin ควบคุม |
 | Admin coin management | เพิ่ม หัก หรือกำหนดยอดเหรียญแบบรายบุคคลและกลุ่ม พร้อมตรวจยอดและประวัติ |
 | Accessibility & layout | มุมกล้องเริ่มต้นร่วมกัน เมนูแบบ Grid/Tab รองรับจอหลายขนาด และฉาก 2D สำรอง |
 
@@ -118,6 +121,7 @@ No package installation or build step is required. From the repository root, run
 | v1.3.3 | 11 pet species, theme placement checks, album administration and monthly voting |
 | v1.3.4 | Pet portraits, model silhouette polish, compact cards, admin categories and theme placement report |
 | v1.3.5 | Admin coin management, preview, idempotent adjustment and audit history |
+| v1.4.0 RC1 | Storybook World, single-arena race, care effects, shared park presence, awards and race admin |
 
 This table records the supplied development packages, not independently confirmed production deployment. Versions with database migrations require their corresponding SQL and verification. The R1 performance patch is optional and its production installation status is not confirmed here.
 
@@ -142,7 +146,7 @@ The v1.3.4 package passed JavaScript syntax checks, 66 local HTML resource refer
 
 การทดสอบ UI ใช้ข้อมูลจำลอง ส่วน FPS, CPU, ภาระฐานข้อมูล และภาพเคลื่อนไหว WebGL บนระบบจริงยังไม่ได้วัด จึงไม่ควรสรุปว่าประสิทธิภาพดีขึ้นเป็นตัวเลขจนกว่าจะทดสอบจริง
 
-### Latest update: v1.3.5 — Admin Coin Management (candidate)
+### Previous update: v1.3.5 — Admin Coin Management (candidate)
 
 Admin → พนักงาน → จัดการเหรียญ. Add, deduct or set balances for enabled members assigned to desks: all, online, or selected accounts. Preview before/after balances, require a reason and explicit confirmation. The new SQL RPC uses the original wallet and ledger in one transaction with deterministic wallet row locks, idempotent request IDs and private batch audit records. Deductions stop at zero. History shows the latest 20 batches, with per-account details. No background polling or new realtime subscription; other users refresh balances through the existing quest refresh cycle.
 
@@ -154,11 +158,11 @@ Admin สามารถเพิ่ม หัก หรือกำหนดย
 
 | Version | Planned work |
 |---|---|
-| v1.4.0 | Pet Racing — แข่งขันวิ่งสัตว์เลี้ยงแบบหลายผู้เล่น |
+| v1.4.0 RC1 | Integrated; pending live validation and controlled opening |
 | v1.4.1 | Admin tools — ปรับเครื่องมือจัดการและกิจกรรมเพิ่มเติม |
 | v1.5.0 | Pet Community — พื้นที่สัตว์เลี้ยงส่วนกลาง |
 
-Planned features are not included in v1.3.5. Priority: visual quality, ease of use, compatibility and measured performance.
+v1.4.1 and v1.5.0 are planned, not included in RC1. Priority: visual quality, ease of use, compatibility and measured performance.
 
 See [CHANGELOG.md](CHANGELOG.md), [archived release notes](docs/RELEASE-HISTORY.md), and [Project Knowledge & AI Handover](docs/PROJECT-KNOWLEDGE.md) for earlier project history and architecture. These existing documents may predate the latest patches. Do not rerun historical SQL merely to update documentation.
 
