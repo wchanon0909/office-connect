@@ -62,16 +62,20 @@ body.oc140-preview #oc142Return:disabled{opacity:.7;cursor:wait}
 
 .oc142-hud-cheer{grid-column:1/-1;justify-self:start;border:1px solid #80ab9c;background:#2a544b;color:#eaf7ef;border-radius:6px;padding:3px 10px;font:inherit;font-size:11px;cursor:pointer}
 
-/* Fix3: slanted park camera companion HUD, no NPC caption, vertical race progress. */
+/* Fix4: compact vertical lane HUD, speech projected over avatar, no NPC label. */
 body.oc140-preview #threeView .oc142-npc-marker{display:none!important}
-body.oc140-preview #threeView #oc140Preview{width:min(260px,calc(100% - 20px))}
-body.oc140-preview #oc140Preview .oc140-racehud{display:grid;grid-template-columns:1fr;gap:7px;align-items:start;padding:8px 9px}
-body.oc140-preview #oc140Preview .oc140-hudlabel{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#f0d79f}
-body.oc140-preview #oc140Preview .oc140-lanes{display:grid;grid-template-columns:1fr;gap:7px}
-body.oc140-preview #oc140Preview .oc140-lane{display:grid;grid-template-columns:1fr;gap:3px;padding:6px 7px;border:1px solid #5b7a73;border-radius:8px;background:#10242be6;min-width:0}
-body.oc140-preview #oc140Preview .oc140-lane-title{font-size:11px;line-height:1.2;color:#eef7f2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.oc140-preview #oc140Preview .oc140-lane-meta,body.oc140-preview #oc140Preview .oc140-lane-pct{font-size:10px;color:#c7ddd6;font-variant-numeric:tabular-nums}
-body.oc140-preview #oc140Preview .oc140-rail{height:6px;border-radius:999px;background:#294650;overflow:hidden}
-body.oc140-preview #oc140Preview .oc140-rail i{display:block;height:100%;width:0;background:linear-gradient(90deg,#88c8a9,#dcefab);border-radius:999px}
-body.oc140-preview #oc140Preview .oc142-hud-cheer{grid-column:auto;justify-self:start;min-height:30px;padding:4px 11px}
-@media(max-width:600px){body.oc140-preview #threeView #oc140Preview{width:min(220px,calc(100% - 12px))}body.oc140-preview #oc140Preview .oc140-lane{padding:5px 6px}body.oc140-preview #oc140Preview .oc140-lane-title{font-size:10px}}
+body.oc140-preview #threeView #oc140Preview{width:min(250px,calc(100% - 12px));gap:4px}
+body.oc140-preview #oc140Preview .oc140-racehud{display:grid;grid-template-columns:1fr;gap:5px;align-items:start;padding:7px;background:#18313bd9}
+body.oc140-preview #oc140Preview .oc140-lanes{display:grid;grid-template-columns:1fr;gap:4px}
+body.oc140-preview #oc140Preview .oc140-lane{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:3px 5px;align-items:center;padding:4px 5px;background:#10242bc9;border-radius:5px;min-width:0}
+body.oc140-preview #oc140Preview .oc144-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#f3f8f4}
+body.oc140-preview #oc140Preview .oc144-pct{font-size:11px;color:#f2ddaa;text-align:right;font-variant-numeric:tabular-nums}
+body.oc140-preview #oc140Preview .oc140-rail{display:block;grid-column:1/-1;height:3px}
+body.oc140-preview #oc140Preview .is-boost .oc140-rail i{background:#dfc16e}
+body.oc140-preview #oc140Preview .oc142-hud-cheer{grid-column:1/-1;min-height:30px;font-size:11px;padding:4px 9px}
+.oc144-speech,.oc144-agi{position:absolute;z-index:24;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font:600 13px/1.3 system-ui,sans-serif;max-width:calc(100% - 12px);padding:5px 9px;border-radius:9px;background:#f9f2db;color:#26352d;border:1px solid #9d8457;box-shadow:0 2px 8px #20372a40}
+.oc144-speech[hidden],.oc144-agi[hidden]{display:none!important}.oc144-speech:after{content:'';position:absolute;left:calc(50% - 5px);top:100%;border:5px solid transparent;border-top-color:#f9f2db}
+.oc144-agi{color:#f3fbd9;background:#285b42db;border-color:#a5d57e;animation:oc144-pulse .65s ease-in-out infinite alternate}@keyframes oc144-pulse{to{transform:translate(-50%,-115%);filter:brightness(1.15)}}
+@media(max-width:600px){body.oc140-preview #threeView #oc140Preview{width:min(215px,calc(100% - 12px))}body.oc140-preview #oc140Preview .oc140-lane{padding:3px 4px;gap:2px 4px}.oc144-speech{font-size:11px}}@media(max-height:440px){body.oc140-preview #oc140Preview .oc140-lane{padding:2px 4px}body.oc140-preview #oc140Preview .oc140-rail{height:2px}}@media(prefers-reduced-motion:reduce){.oc144-agi{animation:none}}
+
+.oc144-offscreen{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:24;max-width:calc(100% - 24px);padding:6px 12px;border-radius:9px;background:#203d36df;color:#fff4d2;font-size:13px;pointer-events:none}.oc144-offscreen[hidden]{display:none!important}@media(max-width:600px){.oc144-offscreen{left:8px;bottom:calc(150px + env(safe-area-inset-bottom));transform:none;max-width:calc(100% - 16px);font-size:11px}}

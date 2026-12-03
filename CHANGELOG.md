@@ -1,3 +1,10 @@
+# v1.4.2 Fix 4 — Race Redesign (candidate)
+
+- Match office camera, remove NPC caption, compact vertical HUD.
+- Authoritative cheer timeline, named avatar speech, five boosts, Agi Up and finish floor ranks.
+- Bookshelf cabinet return and animated playground scenery.
+- Guarded SQL migration and rollback; cache version bump; 5 viewport mock tests and deterministic race tests. Production runtime pending.
+
 # v1.4.2 Fix 2 — Park UX & SQL hotfix
 
 - Fix arena cleanup DELETE predicates; no schema migration.

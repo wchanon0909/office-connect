@@ -23,3 +23,10 @@ export function motionPose(a,kind,p,sec,i){const rabbit=kind==='rabbit',cat=kind
  if(a.tail)a.tail.rotation.x=a.tailRest+(stop?.10*Math.sin(sec*5):Math.sin(phase)*.18);
 }
 export function speedFactor({energy,fullness,happiness,bond,fatigue}){return Math.min(1.1,Math.max(.65,1-.18*(100-energy)/100-.10*(100-fullness)/100-.15*fatigue/100+.10*bond/100-.04*(100-happiness)/100));}
+
+// The authoritative boost schedule contains integer elapsed milliseconds.
+export function boostedTime(ms,entry){const events=entry?.boosts||[];return ms+events.reduce((sum,start)=>sum+.1*Math.max(0,Math.min(3000,ms-start)),0);}
+export function boostActive(ms,entry){return (entry?.boosts||[]).some(start=>ms>=start&&ms<start+3000)&&ms<entry.duration_ms;}
+export function officialSample(sec,entry){const end=Number(entry.duration_ms),base=Number(entry.base_duration_ms??end),ms=sec*1000;const finished=sec>=end/1000;const virtual=finished?base:Math.min(base,boostedTime(ms,entry));return {...sampleRace(virtual/1000,base/1000,entry.lane,entry.species,entry),finished,agi:!finished&&boostActive(ms,entry)};}
+export function addPracticeBoost(entry,ms){const events=entry.boosts||[],start=Math.ceil(ms)+2000;if(ms<0||events.length>=5||start>=entry.duration_ms||(events.length&&start<events.at(-1)+3000))return false;const saved=Math.min(300,Math.floor((entry.duration_ms-start)/11));if(saved<=0)return false;entry.base_duration_ms??=entry.duration_ms;entry.boosts=[...events,start];entry.duration_ms-=saved;return true;}
+export const CHEERS=Object.freeze([name=>`${name} สู้ ๆ!`,name=>`วิ่งเร็ว ๆ เข้าลูก ${name}!`,name=>`${name} ไปเลยลูก!`,name=>`อีกนิดเดียว ${name}!`,name=>`${name} ทำได้แน่!`,name=>`ลุยเลย ${name}!`]);
