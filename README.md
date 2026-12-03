@@ -194,3 +194,14 @@ The frontend and incremental SQL patches are not a complete fresh Supabase insta
 Chat is not end-to-end encrypted. Online features depend on the configured backend and network availability. Browser throttling may delay updates. Guest access and member permissions depend on deployed backend policies. Do not commit service-role keys, passwords or private exports. No new license is asserted by this release.
 
 Employee rankings, praise and voting are optional virtual-office activities, not real-world employee performance assessments. Pet recordings require their respective licenses and credits; local recordings may need to be downloaded separately as described in the v1.3.0 package.
+
+
+### v1.4.2 Fix 1 — Park camera & NPC
+- Default walk camera, straight side-on track, wheel and +/- zoom.
+- Race menu via NPC interaction only; world-space robot with projected label.
+- Shared world chat retained; no SQL or new RPC.
+
+
+### v1.4.2 Fix 2
+- Full-canvas park, fixed side-on camera with mouse-wheel zoom. Return button walks to the portal before leaving.
+- Race RPC guarded DELETE hotfix; keeps rewards, records and permissions unchanged.

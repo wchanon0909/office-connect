@@ -1,3 +1,14 @@
+# v1.4.2 Fix 2 — Park UX & SQL hotfix
+
+- Fix arena cleanup DELETE predicates; no schema migration.
+- Remove bottom toolbar; return through portal with pathfinding; retain shared world chat and fixed-angle zoom.
+- Move Admin practice/model tools into NPC dialog.
+
+# v1.4.2 Fix 1 — Park camera & NPC
+
+- Side-on camera, zoom, close spawn view; NPC-only room menu and cache busting.
+- No database changes.
+
 # Changelog
 
 ## v1.4.2 RC1 — Storybook Racing Rooms
